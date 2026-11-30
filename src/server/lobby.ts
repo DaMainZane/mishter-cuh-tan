@@ -1,9 +1,10 @@
-// MODULE: lobby board tools (generate from a recipe, quick starts, settings merge, paint terrain/numbers/robber/ports) on the engine board | DEPENDS ON: packs/tidebound/index, server/bots/dialogue/events, server/runtime, server/types, server/util, shared/index | USED BY: server/game, server/presets, server/rooms, server/socket
+// MODULE: lobby board tools (generate from a recipe, quick starts, settings merge, paint terrain/numbers/robber/ports) on the engine board | DEPENDS ON: packs/tidebound/index, server/bots/dialogue/events, server/runtime, server/types, server/util, shared/index, +1 more | USED BY: server/game, server/presets, server/rooms, server/socket
 import {
   REAL_NUMBER_POOL, SHARE_PREFIX, buildTopology, cleanSeed, createRng, decodeRecipe, generateBoard, generateMap, hexDistance,
   isKnownMapId, randomSeed, resolveMapOptions, resolveParams, resolvePicks
 } from '../shared';
 import type { Board, HexInit } from '../shared';
+import { MAX_RADIUS } from '../shared/maprecipe';
 import {
   RISING_SEA_DEFAULT_LEVEL,
   RISING_SEA_LEVEL_MAX,
@@ -157,7 +158,7 @@ export function applyRecipeStyle(
 }
 
 /** What Tidebound is built for: islands with wide seas between them (the `wide_water` perk), on a board big enough to hold the water. */
-export const TIDEBOUND_MAP_PICKS = ['islands', 'wide_water'];
+export const TIDEBOUND_MAP_PICKS = ['island_clusters', 'wide_water'];
 export const TIDEBOUND_MAP_RADIUS = 7;
 
 /**
@@ -174,6 +175,8 @@ export function applyTideboundMapDefaults(
   room.settings.boardRadius = Math.max(room.settings.boardRadius, TIDEBOUND_MAP_RADIUS);
   room.settings.mapSeed = '';
   room.settings.techTreeOn = true;
+  // Tidebound's tides, pirates and shipwrecks are Event Deck cards, so the deck comes on with it.
+  room.settings.eventsOn = true;
   refreshMap(room);
 }
 
@@ -286,7 +289,7 @@ export function mergeSettingsDetailed(input: any, old: Settings): { settings: Se
   }
 
   const settings: Settings = {
-    boardRadius: clamp(radiusIn, 1, 50, old.boardRadius),
+    boardRadius: clamp(radiusIn, 1, MAX_RADIUS, Math.min(MAX_RADIUS, old.boardRadius)),
     goldTiles: clamp(s.goldTiles, 0, 500, old.goldTiles),
     desertTiles: clamp(s.desertTiles, 0, 200, old.desertTiles),
     fogTiles: clamp(s.fogTiles, 0, 2000, old.fogTiles ?? 0),

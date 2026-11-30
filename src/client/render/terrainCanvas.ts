@@ -346,9 +346,9 @@ function readThemePalette(): ThemePalette {
     token: css('--token', '#f4f1ea'),
     tokenInk: css('--token-ink', '#2b2f33'),
     tokenHot: css('--token-hot', '#b3402e'),
-    elev1: css('--elev-1', isDark ? 'rgba(240, 214, 120, 0.72)' : 'rgba(250, 226, 130, 0.78)'),
-    elev2: css('--elev-2', isDark ? 'rgba(214, 112, 44, 0.80)' : 'rgba(226, 126, 52, 0.84)'),
-    elev3: css('--elev-3', isDark ? 'rgba(166, 44, 36, 0.90)' : 'rgba(150, 36, 28, 0.92)'),
+    elev1: css('--elev-1', isDark ? 'rgba(214, 116, 44, 0.76)' : 'rgba(236, 132, 52, 0.80)'),
+    elev2: css('--elev-2', isDark ? 'rgba(170, 168, 58, 0.78)' : 'rgba(190, 186, 62, 0.82)'),
+    elev3: css('--elev-3', isDark ? 'rgba(50, 132, 72, 0.84)' : 'rgba(58, 150, 82, 0.86)'),
     elevInk: css('--elev-ink', isDark ? '#f4f1ea' : '#ffffff'),
     ovFloodTint: css('--ov-flood-tint', isDark ? 'rgba(18, 54, 102, 0.62)' : 'rgba(21, 62, 112, 0.56)'),
     ovFloodLine: css('--ov-flood-line', isDark ? 'rgba(186, 230, 253, 0.95)' : 'rgba(186, 230, 253, 0.92)'),
@@ -917,6 +917,21 @@ function drawHexOverlay(ctx: CanvasRenderingContext2D, ov: CanvasHexOverlayLike,
       if (isWarn) ctx.setLineDash([]);
     }
     ctx.restore();
+  } else if (ov.kind === 'zone-closed' || ov.kind === 'zone-open') {
+    // Bulwark walled zone: a calm stone tint with upright stakes (dashed while its gate stands open).
+    const open = ov.kind === 'zone-open';
+    ctx.fillStyle = open ? 'rgba(120, 104, 84, 0.10)' : 'rgba(120, 104, 84, 0.16)';
+    ctx.fill(poly);
+    ctx.strokeStyle = 'rgba(92, 70, 46, 0.42)';
+    ctx.lineWidth = 1.6;
+    if (open) ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    for (let offset = -48; offset <= 48; offset += 16) {
+      ctx.moveTo(ov.x + offset, ov.y - 50);
+      ctx.lineTo(ov.x + offset, ov.y + 50);
+    }
+    ctx.stroke();
+    if (open) ctx.setLineDash([]);
   } else {
     // Fallback tint + diagonal stripe for any other overlay kind (plague, crack, wave, etc.)
     ctx.fillStyle =

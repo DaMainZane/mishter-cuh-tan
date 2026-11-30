@@ -110,29 +110,29 @@ describe('rule fold titles show the current values', () => {
   });
 });
 
-describe('Tidebound-only live expansion catalog', () => {
-  it('offers only Standard Catan and Tidebound scenarios', () => {
-    expect(SCENARIO_PRESETS.map(s => s.id)).toEqual(['standardCatan', 'tidebound']);
+describe('shipped live expansion catalog (Tidebound + Bulwark)', () => {
+  it('offers Standard Catan, Tidebound, and Bulwark scenarios', () => {
+    expect(SCENARIO_PRESETS.map(s => s.id)).toEqual(['standardCatan', 'tidebound', 'bulwark']);
   });
 
-  it('exposes Tidebound as the only live expansion and lists upcoming ones as coming soon', () => {
+  it('exposes Tidebound and Bulwark as live expansions and lists upcoming ones as coming soon', () => {
     const { dlcs } = effectiveDlcsAndAddons();
-    expect(dlcs.map(d => d.id)).toEqual(['tidebound']);
-    expect(COMING_SOON_EXPANSIONS.map(c => c.id)).toEqual(['bulwark', 'warlords', 'wildearth', 'guildhall', 'rowdy']);
+    expect(dlcs.map(d => d.id)).toEqual(['tidebound', 'bulwark']);
+    expect(COMING_SOON_EXPANSIONS.map(c => c.id)).toEqual(['warlords', 'wildearth', 'guildhall', 'rowdy']);
   });
 
-  it('ignores unregistered expansions and addons during settings merge', () => {
+  it('keeps registered expansions and ignores unregistered ones during settings merge', () => {
     const room = createRoom('host-dlc-filter', 'Host');
     try {
       const { settings } = mergeSettingsDetailed(
         {
           dlc: { tidebound: true, bulwark: true, warlords: true, rowdy: true },
-          addons: { 'tidebound.tides': true, 'bulwark.walls': true }
+          addons: { 'tidebound.tides': true, 'bulwark.walls': true, 'warlords.war_mechanic': true }
         },
         room.settings
       );
-      expect(settings.dlc).toEqual({ tidebound: true });
-      expect(settings.addons).toEqual({ 'tidebound.tides': true });
+      expect(settings.dlc).toEqual({ tidebound: true, bulwark: true });
+      expect(settings.addons).toEqual({ 'tidebound.tides': true, 'bulwark.walls': true });
     } finally {
       delete rooms[room.code];
     }

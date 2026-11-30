@@ -83,7 +83,7 @@ jobs:
           NOTES=$(cat <<EOF
           ## Colonist Custom v${SHORT_VER} (Android APK + iPhone PWA)
 
-          Serverless P2P multiplayer Catan-style board game with bots, Tidebound expansion, compact mobile HUD & trading UI, custom map painter, and the v1.1 big-map performance overhaul (57–58 FPS at Tidebound radius 20 without chunk loading).
+          Serverless P2P multiplayer Catan-style board game with bots, Tidebound & Bulwark expansions, compact mobile HUD & trading UI, custom map painter, and the v1.1 big-map performance overhaul (57–58 FPS at Tidebound radius 20 without chunk loading).
 
           ### Install on Android
           1. Download **\`${APK_NAME}\`** below.

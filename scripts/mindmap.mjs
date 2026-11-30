@@ -25,7 +25,13 @@ const opt = (name, fallback) => {
 };
 const root = process.cwd();
 const indexPath = path.resolve(root, opt('--index', 'INDEX.md'));
-const archPath = path.resolve(root, opt('--arch', 'ARCHITECTURE.md'));
+const explicitArch = opt('--arch', null);
+const defaultArch = fs.existsSync(path.resolve(root, 'ARCHITECTURE.md'))
+  ? 'ARCHITECTURE.md'
+  : fs.existsSync(path.resolve(root, 'Architecture/Architecture of Code.md'))
+    ? 'Architecture/Architecture of Code.md'
+    : 'ARCHITECTURE.md';
+const archPath = path.resolve(root, explicitArch ?? defaultArch);
 const srcRoot = path.dirname(indexPath);
 
 function readIndexFiles(text) {

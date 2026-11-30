@@ -68,6 +68,17 @@ export const SCENARIO_PRESETS: ScenarioPresetView[] = [
     dlc: { tidebound: true },
     eventsOn: true,
     fateTokens: 2
+  },
+  {
+    id: 'bulwark',
+    label: 'Bulwark',
+    description: 'Walled zones, castles, gatehouses, 30% zone tax, wall decay and stone upgrades on a large continent.',
+    quickStart: 'balancedContinent',
+    boardRadius: 5,
+    vpToWin: 12,
+    dlc: { bulwark: true },
+    eventsOn: true,
+    fateTokens: 2
   }
 ];
 

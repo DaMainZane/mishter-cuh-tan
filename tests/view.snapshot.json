@@ -25,6 +25,7 @@
     "robberHexId": 38,
     "vertices": 294
    },
+   "bulwark": null,
    "chats": [
     {
      "avatar": "🦊",
@@ -70,7 +71,6 @@
    "longestRoadOwner": null,
    "mapMeta": null,
    "phase": "MAIN",
-   "pirates": null,
    "players": [
     {
      "avatar": "🦊",
@@ -322,8 +322,7 @@
    "turnCount": 6,
    "turnHistory": [],
    "turnIndex": 1,
-   "winner": null,
-   "wrecks": null
+   "winner": null
   },
   "other": {
    "activeTrade": null,
@@ -350,6 +349,7 @@
     "robberHexId": 38,
     "vertices": 294
    },
+   "bulwark": null,
    "chats": [
     {
      "avatar": "🦊",
@@ -395,7 +395,6 @@
    "longestRoadOwner": null,
    "mapMeta": null,
    "phase": "MAIN",
-   "pirates": null,
    "players": [
     {
      "avatar": "🦊",
@@ -647,8 +646,7 @@
    "turnCount": 6,
    "turnHistory": [],
    "turnIndex": 1,
-   "winner": null,
-   "wrecks": null
+   "winner": null
   },
   "spectator": {
    "activeTrade": null,
@@ -675,6 +673,7 @@
     "robberHexId": 38,
     "vertices": 294
    },
+   "bulwark": null,
    "chats": [
     {
      "avatar": "🦊",
@@ -720,7 +719,6 @@
    "longestRoadOwner": null,
    "mapMeta": null,
    "phase": "MAIN",
-   "pirates": null,
    "players": [
     {
      "avatar": "🦊",
@@ -981,8 +979,7 @@
    "turnCount": 6,
    "turnHistory": [],
    "turnIndex": 1,
-   "winner": null,
-   "wrecks": null
+   "winner": null
   }
  },
  "tideboundOn": {
@@ -1029,6 +1026,7 @@
     "robberHexId": 38,
     "vertices": 294
    },
+   "bulwark": null,
    "chats": [
     {
      "avatar": "🦊",
@@ -1053,13 +1051,37 @@
     "11": 0,
     "12": 0
    },
+   "eventTimeline": {
+    "last": null,
+    "upcoming": [
+     {
+      "cardId": "tidebound.tide",
+      "detail": "Tide 2 · 3 rounds",
+      "icon": "waves",
+      "round": 6,
+      "title": "The tide rises"
+     },
+     {
+      "cardId": "base.calm_seas",
+      "round": 6,
+      "title": "Calm Seas"
+     },
+     {
+      "cardId": "tidebound.pirate_raid",
+      "detail": "Strength 1",
+      "icon": "pirate",
+      "round": 9,
+      "title": "Pirate raid"
+     }
+    ]
+   },
    "finishedAt": null,
    "fishIcons": {
     "60": 2
    },
    "hexOverlays": {
     "38": {
-     "kind": "flood-warn"
+     "kind": "flood"
     },
     "39": {
      "kind": "flood"
@@ -1068,25 +1090,46 @@
      "kind": "flood"
     },
     "49": {
+     "kind": "flood"
+    },
+    "50": {
+     "kind": "flood-warn"
+    },
+    "51": {
      "kind": "flood-warn"
     },
     "52": {
      "kind": "flood"
     },
     "61": {
+     "kind": "flood"
+    },
+    "62": {
+     "kind": "flood-warn"
+    },
+    "63": {
+     "kind": "flood-warn"
+    },
+    "64": {
      "kind": "flood-warn"
     },
     "65": {
      "kind": "flood"
     },
     "74": {
+     "kind": "flood"
+    },
+    "75": {
+     "kind": "flood-warn"
+    },
+    "76": {
      "kind": "flood-warn"
     },
     "77": {
      "kind": "flood"
     },
     "86": {
-     "kind": "flood-warn"
+     "kind": "flood"
     },
     "87": {
      "kind": "flood"
@@ -1108,31 +1151,11 @@
     {
      "color": "#e53935",
      "text": "🎲 Turn order randomized! 🦊 Alice goes first!"
-    },
-    {
-     "color": null,
-     "text": "🌊 The tide rises over 7 coast tiles"
-    },
-    {
-     "color": null,
-     "text": "⛈️ Storm at Sea: a sea shipwreck washed up on tile #0!"
-    },
-    {
-     "color": null,
-     "text": "🏴‍☠️ A pirate ship appeared on tile #126 (strength 1, takes 1 played knight to drive off)!"
     }
    ],
    "longestRoadOwner": "b",
    "mapMeta": null,
    "phase": "MAIN",
-   "pirates": [
-    {
-     "hexId": 126,
-     "id": "mk_2",
-     "mode": "roam",
-     "strength": 1
-    }
-   ],
    "players": [
     {
      "avatar": "🦊",
@@ -1304,7 +1327,6 @@
        "wood": 1
       }
      },
-     "pirateDrives": [],
      "playedDevCardThisTurn": false,
      "publicVp": 8,
      "resourceCount": 25,
@@ -1394,7 +1416,7 @@
     "dlc": {
      "tidebound": true
     },
-    "eventsOn": false,
+    "eventsOn": true,
     "fairDice": false,
     "fateTokens": 2,
     "fogTiles": 0,
@@ -1547,7 +1569,7 @@
      "branch": "tidebound",
      "canResearch": false,
      "cost": 5,
-     "description": "+25% shipwreck salvage loot, higher dev-card chance on sea wrecks, and unlocks Demolish Bridge (remove a bridge for half its cards back).",
+     "description": "+1 card from every Shipwreck event, and unlocks Demolish Bridge (remove a bridge for half its cards back).",
      "id": "tidebound.salvage_crew",
      "name": "Salvage crew",
      "owned": true,
@@ -1585,7 +1607,7 @@
      "branch": "tidebound",
      "canResearch": true,
      "cost": 7,
-     "description": "Driving off a pirate requires 2 fewer played knights (minimum 1) and grants +50% pirate loot.",
+     "description": "Counts as 2 extra played knights against Pirate raids, and +1 loot card when you beat one.",
      "id": "tidebound.pirate_hunter",
      "name": "Pirate hunter",
      "owned": false,
@@ -1662,15 +1684,38 @@
     }
    ],
    "tide": {
-    "elevation": null,
+    "elevation": {
+     "38": 1,
+     "39": 1,
+     "40": 1,
+     "49": 1,
+     "50": 2,
+     "51": 2,
+     "52": 1,
+     "61": 1,
+     "62": 2,
+     "63": 1,
+     "64": 2,
+     "65": 1,
+     "74": 1,
+     "75": 2,
+     "76": 2,
+     "77": 1,
+     "86": 1,
+     "87": 1,
+     "88": 1
+    },
+    "height": 1,
     "level": 3,
     "levelName": "Medium",
     "rose": null,
     "round": 5,
+    "untilRound": 8,
     "warning": {
-     "count": 5,
+     "count": 7,
+     "height": 2,
      "round": 6,
-     "spring": false
+     "rounds": 3
     }
    },
    "tradeRatios": {
@@ -1684,16 +1729,7 @@
    "turnCount": 6,
    "turnHistory": [],
    "turnIndex": 1,
-   "winner": null,
-   "wrecks": [
-    {
-     "countdown": 4,
-     "hexId": 0,
-     "id": "mk_1",
-     "shoreDir": null,
-     "site": "sea"
-    }
-   ]
+   "winner": null
   },
   "other": {
    "activeTrade": null,
@@ -1738,6 +1774,7 @@
     "robberHexId": 38,
     "vertices": 294
    },
+   "bulwark": null,
    "chats": [
     {
      "avatar": "🦊",
@@ -1762,13 +1799,37 @@
     "11": 0,
     "12": 0
    },
+   "eventTimeline": {
+    "last": null,
+    "upcoming": [
+     {
+      "cardId": "tidebound.tide",
+      "detail": "Tide 2 · 3 rounds",
+      "icon": "waves",
+      "round": 6,
+      "title": "The tide rises"
+     },
+     {
+      "cardId": "base.calm_seas",
+      "round": 6,
+      "title": "Calm Seas"
+     },
+     {
+      "cardId": "tidebound.pirate_raid",
+      "detail": "Strength 1",
+      "icon": "pirate",
+      "round": 9,
+      "title": "Pirate raid"
+     }
+    ]
+   },
    "finishedAt": null,
    "fishIcons": {
     "60": 2
    },
    "hexOverlays": {
     "38": {
-     "kind": "flood-warn"
+     "kind": "flood"
     },
     "39": {
      "kind": "flood"
@@ -1777,25 +1838,46 @@
      "kind": "flood"
     },
     "49": {
+     "kind": "flood"
+    },
+    "50": {
+     "kind": "flood-warn"
+    },
+    "51": {
      "kind": "flood-warn"
     },
     "52": {
      "kind": "flood"
     },
     "61": {
+     "kind": "flood"
+    },
+    "62": {
+     "kind": "flood-warn"
+    },
+    "63": {
+     "kind": "flood-warn"
+    },
+    "64": {
      "kind": "flood-warn"
     },
     "65": {
      "kind": "flood"
     },
     "74": {
+     "kind": "flood"
+    },
+    "75": {
+     "kind": "flood-warn"
+    },
+    "76": {
      "kind": "flood-warn"
     },
     "77": {
      "kind": "flood"
     },
     "86": {
-     "kind": "flood-warn"
+     "kind": "flood"
     },
     "87": {
      "kind": "flood"
@@ -1817,31 +1899,11 @@
     {
      "color": "#e53935",
      "text": "🎲 Turn order randomized! 🦊 Alice goes first!"
-    },
-    {
-     "color": null,
-     "text": "🌊 The tide rises over 7 coast tiles"
-    },
-    {
-     "color": null,
-     "text": "⛈️ Storm at Sea: a sea shipwreck washed up on tile #0!"
-    },
-    {
-     "color": null,
-     "text": "🏴‍☠️ A pirate ship appeared on tile #126 (strength 1, takes 1 played knight to drive off)!"
     }
    ],
    "longestRoadOwner": "b",
    "mapMeta": null,
    "phase": "MAIN",
-   "pirates": [
-    {
-     "hexId": 126,
-     "id": "mk_2",
-     "mode": "roam",
-     "strength": 1
-    }
-   ],
    "players": [
     {
      "avatar": "🦊",
@@ -2076,7 +2138,7 @@
     "dlc": {
      "tidebound": true
     },
-    "eventsOn": false,
+    "eventsOn": true,
     "fairDice": false,
     "fateTokens": 2,
     "fogTiles": 0,
@@ -2229,7 +2291,7 @@
      "branch": "tidebound",
      "canResearch": false,
      "cost": 5,
-     "description": "+25% shipwreck salvage loot, higher dev-card chance on sea wrecks, and unlocks Demolish Bridge (remove a bridge for half its cards back).",
+     "description": "+1 card from every Shipwreck event, and unlocks Demolish Bridge (remove a bridge for half its cards back).",
      "id": "tidebound.salvage_crew",
      "name": "Salvage crew",
      "owned": false,
@@ -2267,7 +2329,7 @@
      "branch": "tidebound",
      "canResearch": false,
      "cost": 7,
-     "description": "Driving off a pirate requires 2 fewer played knights (minimum 1) and grants +50% pirate loot.",
+     "description": "Counts as 2 extra played knights against Pirate raids, and +1 loot card when you beat one.",
      "id": "tidebound.pirate_hunter",
      "name": "Pirate hunter",
      "owned": false,
@@ -2344,15 +2406,38 @@
     }
    ],
    "tide": {
-    "elevation": null,
+    "elevation": {
+     "38": 1,
+     "39": 1,
+     "40": 1,
+     "49": 1,
+     "50": 2,
+     "51": 2,
+     "52": 1,
+     "61": 1,
+     "62": 2,
+     "63": 1,
+     "64": 2,
+     "65": 1,
+     "74": 1,
+     "75": 2,
+     "76": 2,
+     "77": 1,
+     "86": 1,
+     "87": 1,
+     "88": 1
+    },
+    "height": 1,
     "level": 3,
     "levelName": "Medium",
     "rose": null,
     "round": 5,
+    "untilRound": 8,
     "warning": {
-     "count": 5,
+     "count": 7,
+     "height": 2,
      "round": 6,
-     "spring": false
+     "rounds": 3
     }
    },
    "tradeRatios": {
@@ -2366,16 +2451,7 @@
    "turnCount": 6,
    "turnHistory": [],
    "turnIndex": 1,
-   "winner": null,
-   "wrecks": [
-    {
-     "countdown": 4,
-     "hexId": 0,
-     "id": "mk_1",
-     "shoreDir": null,
-     "site": "sea"
-    }
-   ]
+   "winner": null
   },
   "spectator": {
    "activeTrade": null,
@@ -2420,6 +2496,7 @@
     "robberHexId": 38,
     "vertices": 294
    },
+   "bulwark": null,
    "chats": [
     {
      "avatar": "🦊",
@@ -2444,13 +2521,37 @@
     "11": 0,
     "12": 0
    },
+   "eventTimeline": {
+    "last": null,
+    "upcoming": [
+     {
+      "cardId": "tidebound.tide",
+      "detail": "Tide 2 · 3 rounds",
+      "icon": "waves",
+      "round": 6,
+      "title": "The tide rises"
+     },
+     {
+      "cardId": "base.calm_seas",
+      "round": 6,
+      "title": "Calm Seas"
+     },
+     {
+      "cardId": "tidebound.pirate_raid",
+      "detail": "Strength 1",
+      "icon": "pirate",
+      "round": 9,
+      "title": "Pirate raid"
+     }
+    ]
+   },
    "finishedAt": null,
    "fishIcons": {
     "60": 2
    },
    "hexOverlays": {
     "38": {
-     "kind": "flood-warn"
+     "kind": "flood"
     },
     "39": {
      "kind": "flood"
@@ -2459,25 +2560,46 @@
      "kind": "flood"
     },
     "49": {
+     "kind": "flood"
+    },
+    "50": {
+     "kind": "flood-warn"
+    },
+    "51": {
      "kind": "flood-warn"
     },
     "52": {
      "kind": "flood"
     },
     "61": {
+     "kind": "flood"
+    },
+    "62": {
+     "kind": "flood-warn"
+    },
+    "63": {
+     "kind": "flood-warn"
+    },
+    "64": {
      "kind": "flood-warn"
     },
     "65": {
      "kind": "flood"
     },
     "74": {
+     "kind": "flood"
+    },
+    "75": {
+     "kind": "flood-warn"
+    },
+    "76": {
      "kind": "flood-warn"
     },
     "77": {
      "kind": "flood"
     },
     "86": {
-     "kind": "flood-warn"
+     "kind": "flood"
     },
     "87": {
      "kind": "flood"
@@ -2499,31 +2621,11 @@
     {
      "color": "#e53935",
      "text": "🎲 Turn order randomized! 🦊 Alice goes first!"
-    },
-    {
-     "color": null,
-     "text": "🌊 The tide rises over 7 coast tiles"
-    },
-    {
-     "color": null,
-     "text": "⛈️ Storm at Sea: a sea shipwreck washed up on tile #0!"
-    },
-    {
-     "color": null,
-     "text": "🏴‍☠️ A pirate ship appeared on tile #126 (strength 1, takes 1 played knight to drive off)!"
     }
    ],
    "longestRoadOwner": "b",
    "mapMeta": null,
    "phase": "MAIN",
-   "pirates": [
-    {
-     "hexId": 126,
-     "id": "mk_2",
-     "mode": "roam",
-     "strength": 1
-    }
-   ],
    "players": [
     {
      "avatar": "🦊",
@@ -2767,7 +2869,7 @@
     "dlc": {
      "tidebound": true
     },
-    "eventsOn": false,
+    "eventsOn": true,
     "fairDice": false,
     "fateTokens": 2,
     "fogTiles": 0,
@@ -2795,15 +2897,38 @@
    "techActions": null,
    "techTree": null,
    "tide": {
-    "elevation": null,
+    "elevation": {
+     "38": 1,
+     "39": 1,
+     "40": 1,
+     "49": 1,
+     "50": 2,
+     "51": 2,
+     "52": 1,
+     "61": 1,
+     "62": 2,
+     "63": 1,
+     "64": 2,
+     "65": 1,
+     "74": 1,
+     "75": 2,
+     "76": 2,
+     "77": 1,
+     "86": 1,
+     "87": 1,
+     "88": 1
+    },
+    "height": 1,
     "level": 3,
     "levelName": "Medium",
     "rose": null,
     "round": 5,
+    "untilRound": 8,
     "warning": {
-     "count": 5,
+     "count": 7,
+     "height": 2,
      "round": 6,
-     "spring": false
+     "rounds": 3
     }
    },
    "tradeRatios": {
@@ -2817,16 +2942,7 @@
    "turnCount": 6,
    "turnHistory": [],
    "turnIndex": 1,
-   "winner": null,
-   "wrecks": [
-    {
-     "countdown": 4,
-     "hexId": 0,
-     "id": "mk_1",
-     "shoreDir": null,
-     "site": "sea"
-    }
-   ]
+   "winner": null
   }
  }
 }

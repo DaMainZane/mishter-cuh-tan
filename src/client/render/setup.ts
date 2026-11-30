@@ -94,36 +94,55 @@ const TIDE_LEVEL_NAMES = ['Very low', 'Low', 'Medium', 'High', 'Very high'];
 /** Names of the Rising sea slider positions (1 to 5). Must match RISING_SEA_LEVELS in packs/tidebound/risingSea.ts. */
 const RISING_SEA_LEVEL_NAMES = ['Very slow', 'Slow', 'Medium', 'Fast', 'Very fast'];
 
-/** Fallback for the only shipped expansion (Tidebound) before `mapOptions` arrives from the server. */
-const TIDEBOUND_FALLBACK_DLC: DlcInfoView = {
-  id: 'tidebound',
-  name: 'Tidebound',
-  addons: [
-    'tidebound.bridges',
-    'tidebound.rickety_bridges',
-    'tidebound.tides',
-    'tidebound.rising_sea',
-    'tidebound.harbor',
-    'tidebound.fishing',
-    'tidebound.wrecks',
-    'tidebound.pirates'
-  ]
-};
+/** Fallback for the shipped expansions (Tidebound and Bulwark) before `mapOptions` arrives from the server. */
+const SHIPPED_FALLBACK_DLCS: DlcInfoView[] = [
+  {
+    id: 'tidebound',
+    name: 'Tidebound',
+    addons: [
+      'tidebound.bridges',
+      'tidebound.rickety_bridges',
+      'tidebound.tides',
+      'tidebound.rising_sea',
+      'tidebound.harbor',
+      'tidebound.fishing',
+      'tidebound.wrecks',
+      'tidebound.pirates'
+    ]
+  },
+  {
+    id: 'bulwark',
+    name: 'Bulwark',
+    addons: [
+      'bulwark.castle',
+      'bulwark.walls',
+      'bulwark.gatehouse',
+      'bulwark.high_ground',
+      'bulwark.wall_decay',
+      'bulwark.wall_tiers'
+    ]
+  }
+];
 
-const TIDEBOUND_FALLBACK_ADDONS: AddonInfoView[] = [
+const SHIPPED_FALLBACK_ADDONS: AddonInfoView[] = [
   { id: 'tidebound.bridges', name: 'Bridges', description: 'Roads across the sea. Both ends must touch ocean; they count toward Longest Road.', pack: 'tidebound', deps: [], links: [{ target: 'piece-cost', kind: 'mechanic' }, { target: 'history', kind: 'mechanic' }, { target: 'bot-goals', kind: 'bot' }] },
   { id: 'tidebound.rickety_bridges', name: 'Rickety bridges', description: 'A cheap bridge with 1 health that collapses on a 7. Upgrade it to a full bridge later.', pack: 'tidebound', deps: ['tidebound.bridges'], links: [{ target: 'durability', kind: 'mechanic' }, { target: 'seven-resolver', kind: 'mechanic' }, { target: 'overlay', kind: 'ui' }, { target: 'tidebound.bridges', kind: 'content' }] },
-  { id: 'tidebound.tides', name: 'Tides', description: 'Coast tiles flood on a seeded schedule; a flooded tile yields half, rounded up, for every settlement and city on it. Higher ground resists.', pack: 'tidebound', deps: [], links: [{ target: 'round-clock', kind: 'mechanic' }, { target: 'tile-state', kind: 'mechanic' }, { target: 'production', kind: 'mechanic' }, { target: 'overlay', kind: 'ui' }] },
+  { id: 'tidebound.tides', name: 'Tides', description: 'Tide events: the sea rises to a height of 1 to 3 for 2 to 5 rounds and floods every coast tile, and every tile joined to it, no higher than that. A flooded tile yields half, rounded up. Needs the Event Deck.', pack: 'tidebound', deps: [], links: [{ target: 'event-deck', kind: 'content' }, { target: 'tile-state', kind: 'mechanic' }, { target: 'production', kind: 'mechanic' }, { target: 'overlay', kind: 'ui' }, { target: 'bot-goals', kind: 'bot' }] },
   { id: 'tidebound.rising_sea', name: 'Rising sea', description: 'Land drowns from the lowest ground up. Bridges become the only roads. Works alone or with Tides.', pack: 'tidebound', deps: [], links: [{ target: 'tile-state', kind: 'mechanic' }, { target: 'round-clock', kind: 'mechanic' }, { target: 'tidebound.tides', kind: 'content' }] },
   { id: 'tidebound.harbor', name: 'Harbor', description: 'Upgrade a port city to a harbor for 1:1 trades: click the port itself. One per player. A harbor, and any port raised to 2:1, keeps working while flooded.', pack: 'tidebound', deps: [], links: [{ target: 'trade-ratio', kind: 'mechanic' }, { target: 'piece-cost', kind: 'mechanic' }, { target: 'tidebound.tides', kind: 'mechanic' }] },
   { id: 'tidebound.fishing', name: 'Fishing', description: 'A net on a sea tile catches fish, a token that counts as any one resource. Fish icons on the sea boost the catch; feed the sea to refill them.', pack: 'tidebound', deps: [], links: [{ target: 'wild-token', kind: 'mechanic' }, { target: 'marker', kind: 'mechanic' }, { target: 'piece-cost', kind: 'mechanic' }, { target: 'tidebound.tides', kind: 'content' }] },
-  { id: 'tidebound.wrecks', name: 'Shipwreck salvage', description: 'A storm leaves a wreck at sea or on the shore. The first road, bridge or port to reach it claims the loot.', pack: 'tidebound', deps: [], links: [{ target: 'marker', kind: 'mechanic' }, { target: 'event-deck', kind: 'content' }, { target: 'overlay', kind: 'ui' }, { target: 'tidebound.bridges', kind: 'mechanic' }] },
-  { id: 'tidebound.pirates', name: 'Pirates', description: 'Up to 2 pirates roam the ocean and rob coastal settlements. Beating one takes knights, and it pays more than a wreck.', pack: 'tidebound', deps: [], links: [{ target: 'strength', kind: 'mechanic' }, { target: 'marker', kind: 'mechanic' }, { target: 'bot-goals', kind: 'bot' }, { target: 'tidebound.wrecks', kind: 'content' }] }
+  { id: 'tidebound.wrecks', name: 'Shipwrecks', description: 'Shipwreck events: every player rolls a d20 and salvages 2 to 6 random resources. Needs the Event Deck.', pack: 'tidebound', deps: [], links: [{ target: 'event-deck', kind: 'content' }, { target: 'tidebound.bridges', kind: 'mechanic' }] },
+  { id: 'tidebound.pirates', name: 'Pirates', description: 'Pirate raid events: players with enough played knights take loot, the rest lose 2 random cards. Needs the Event Deck.', pack: 'tidebound', deps: [], links: [{ target: 'strength', kind: 'mechanic' }, { target: 'event-deck', kind: 'content' }, { target: 'bot-goals', kind: 'bot' }] },
+  { id: 'bulwark.castle', name: 'Castle', description: 'Upgrade a city to a castle: 9 cards (1 of each, +1 wheat, +2 ore, +1 brick) for 4x production and 3 public VP.', pack: 'bulwark', deps: [], links: [{ target: 'piece-cost', kind: 'mechanic' }, { target: 'production', kind: 'mechanic' }, { target: 'score', kind: 'mechanic' }, { target: 'bot-goals', kind: 'bot' }] },
+  { id: 'bulwark.walls', name: 'Walls & zones', description: 'Walled zones spawn on the map (radius 4+). The most public VP inside controls a zone; guests pay 30% tax; a guest who passes the lord takes over. Walls extend from existing walls.', pack: 'bulwark', deps: [], links: [{ target: 'tile-state', kind: 'mechanic' }, { target: 'production', kind: 'mechanic' }, { target: 'score', kind: 'mechanic' }, { target: 'overlay', kind: 'ui' }, { target: 'event-deck', kind: 'content' }, { target: 'bot-goals', kind: 'bot' }] },
+  { id: 'bulwark.gatehouse', name: 'Gatehouse', description: 'The lord builds a gate on a wall corner (2 brick + 1 ore). Open lets anyone through; closed only permit holders. Permits are free. A closed gate cuts other players\' Longest Road.', pack: 'bulwark', deps: ['bulwark.walls'], links: [{ target: 'piece-cost', kind: 'mechanic' }, { target: 'overlay', kind: 'ui' }, { target: 'bulwark.walls', kind: 'content' }, { target: 'bot-goals', kind: 'bot' }] },
+  { id: 'bulwark.high_ground', name: 'High ground', description: 'Land inside a finished wall zone counts +1 elevation (up to 4, which no tide reaches). A broken zone loses it until repaired.', pack: 'bulwark', deps: ['bulwark.walls'], links: [{ target: 'tile-state', kind: 'mechanic' }, { target: 'bulwark.walls', kind: 'content' }] },
+  { id: 'bulwark.wall_decay', name: 'Wall decay', description: 'Palisades have 3 durability: a 7 takes 1, a flooded tile next to one rots 1 a round, fire takes 1 to 2. At 0 the zone opens. Repair: 1 wood.', pack: 'bulwark', deps: ['bulwark.walls'], links: [{ target: 'durability', kind: 'mechanic' }, { target: 'seven-resolver', kind: 'mechanic' }, { target: 'round-clock', kind: 'mechanic' }, { target: 'event-deck', kind: 'content' }, { target: 'bot-goals', kind: 'bot' }] },
+  { id: 'bulwark.wall_tiers', name: 'Stone walls', description: 'Upgrade a palisade to stone (2 brick + 1 ore). Stone never decays or rots.', pack: 'bulwark', deps: ['bulwark.walls'], links: [{ target: 'durability', kind: 'mechanic' }, { target: 'piece-cost', kind: 'mechanic' }, { target: 'bulwark.walls', kind: 'content' }] }
 ];
 
 /** Upcoming expansions displayed in World Setup as non-interactive "Coming soon" placeholders. */
 export const COMING_SOON_EXPANSIONS: readonly { id: string; name: string }[] = [
-  { id: 'bulwark', name: 'Bulwark' },
   { id: 'warlords', name: 'Warlords' },
   { id: 'wildearth', name: 'Wild Earth' },
   { id: 'guildhall', name: 'Guildhall' },
@@ -131,8 +150,8 @@ export const COMING_SOON_EXPANSIONS: readonly { id: string; name: string }[] = [
 ];
 
 function effectiveDlcsAndAddons(): { dlcs: DlcInfoView[]; addons: Map<string, AddonInfoView> } {
-  const srvDlcs = mapOptions?.dlcs && mapOptions.dlcs.length > 0 ? mapOptions.dlcs : [TIDEBOUND_FALLBACK_DLC];
-  const srvAddons = mapOptions?.addons && mapOptions.addons.length > 0 ? mapOptions.addons : TIDEBOUND_FALLBACK_ADDONS;
+  const srvDlcs = mapOptions?.dlcs && mapOptions.dlcs.length > 0 ? mapOptions.dlcs : SHIPPED_FALLBACK_DLCS;
+  const srvAddons = mapOptions?.addons && mapOptions.addons.length > 0 ? mapOptions.addons : SHIPPED_FALLBACK_ADDONS;
 
   const dlcMap = new Map<string, DlcInfoView>();
   for (const d of srvDlcs) dlcMap.set(d.id, d);
@@ -322,7 +341,7 @@ function drawScenariosAndDlcs(): void {
   if (previewCard) previewCard.classList.toggle('has-drawer', hasDrawer);
   if (setupSide) setupSide.classList.toggle('has-drawer', hasDrawer);
 
-  const tideDlc = dlcs.find(d => d.id === 'tidebound') || TIDEBOUND_FALLBACK_DLC;
+  const tideDlc = dlcs.find(d => d.id === 'tidebound') || SHIPPED_FALLBACK_DLCS[0];
   const isTideOn = dlcMap.tidebound === true;
   const tideAddonList = tideDlc.addons.map(id => addons.get(id)).filter((a): a is AddonInfoView => !!a);
   const activeTideCount = tideAddonList.filter(a => enabledAddons.has(a.id)).length;
@@ -378,7 +397,7 @@ function drawScenariosAndDlcs(): void {
 
       const sliders: string[] = [];
       if (enabledAddons.has('tidebound.tides')) {
-        sliders.push(`<label class="sp-slider-row">
+        sliders.push(`<label class="sp-slider-row" title="How many tide cards are in the Event Deck: Very low 1, Medium 3, Very high 5.">
           <span class="sp-slider-label">Tide level <strong id="pvTideLevelName">${esc(TIDE_LEVEL_NAMES[tideLevel - 1])}</strong></span>
           <input type="range" min="1" max="5" step="1" value="${tideLevel}" aria-label="Tide level"
             oninput="previewTideLevel(this.value)" onchange="setTideLevel(this.value)" />
@@ -427,7 +446,7 @@ function drawScenariosAndDlcs(): void {
           <button type="button" class="sp-drawer-close" aria-label="Close Rules panel" onclick="closePreviewDrawer()">${uiIcon('close', 14)}</button>
         </div>
         <div class="sp-rules-grid">
-          ${stepper('boardRadius', 'Radius', radVal, 1, 50)}
+          ${stepper('boardRadius', 'Radius', radVal, 1, 30)}
           ${stepper('vpToWin', 'VP to win', vpVal, 3, 50)}
           ${stepper('cardDiscardLimit', 'Discard >', discardVal, 3, 50)}
           ${stepper('desertTiles', 'Desert', desertVal, 0, 200)}
@@ -494,7 +513,7 @@ function drawScenariosAndDlcs(): void {
         // Settings that belong to this DLC's addons sit together under the list, not inside an addon's text.
         const settings: string[] = [];
         if (enabledAddons.has('tidebound.tides') && d.id === 'tidebound') {
-          settings.push(`<label class="dlc-opt" title="High tides come more often, stay longer, reach deeper inland and flood higher ground. Low tides are the opposite.">
+          settings.push(`<label class="dlc-opt" title="How many tide cards are in the Event Deck: Very low 1, Medium 3, Very high 5. Higher means tides come more often.">
             <span class="dlc-opt-label">Tide level <strong id="tideLevelName">${esc(TIDE_LEVEL_NAMES[tideLevel - 1])}</strong></span>
             <input type="range" min="1" max="5" step="1" value="${tideLevel}" aria-label="Tide level"
               oninput="previewTideLevel(this.value)" onchange="setTideLevel(this.value)" />

@@ -1,4 +1,4 @@
-// MODULE: loose client-side view types (PlayerView, GameState, Resources) | DEPENDS ON: shared/visual | USED BY: client/buildMenu, client/logFilter, client/mapmenu, client/pieceModel, client/pieceui, client/render/index, +6 more
+// MODULE: loose client-side view types (PlayerView, GameState, Resources) | DEPENDS ON: shared/visual | USED BY: client/buildMenu, client/logFilter, client/mapmenu, client/pieceModel, client/pieceui, client/render/bulwark, +7 more
 // Loose client-side view types. Tightened when shared engine types arrive (Step 2).
 import type { PiecePlayerData } from '../shared/visual';
 
@@ -50,8 +50,8 @@ export interface PlayerView {
   harborsLeft?: number;
   /** Remaining 1:1 trades across your harbors this turn (max 4 per harbor per turn, T8b). */
   harborTradesLeft?: number;
-  /** Tiles of the pirates you could drive off right now (Tidebound T10b). Only sent to you on your main-phase turn; `[]` when none, undefined unless pirates are in the game. */
-  pirateDrives?: number[];
+  /** Corners and edges where you may not put a settlement or road because of walls and zones (Bulwark). Only sent to you. */
+  placementBlocks?: { vertices: number[]; edges: number[] };
   vp: number;
   /** What other players see (differs from `vp` only for your own hidden VP cards). */
   publicVp?: number;
@@ -207,37 +207,57 @@ export interface GameState {
   fishIcons?: Record<number, number> | null;
   /** Port upgrade levels (T1, T8): vertex id -> level (1 = raised 2:1 port, 2 = 1:1 harbor). Null when no port is upgraded. */
   portLevels?: Record<number, number> | null;
-  /** Tidebound shipwrecks (T9): active wreck markers on sea or shore tiles. Null when Wrecks is off or no wrecks are active. */
-  wrecks?: WreckView[] | null;
-  /** Tidebound pirates (T10): ships on the ocean with their strength (played knights needed) and mode. Null when Pirates is off or none are out. */
-  pirates?: PirateView[] | null;
+  /** Event Deck timeline (2026-11-24): the next events with their rounds, and the last one that fired. Missing when the deck is off. */
+  eventTimeline?: EventTimelineView | null;
+  /** Bulwark walls and zones (gates, damaged palisades, lords, tax meters, the last overthrow). Null while the DLC is off. */
+  bulwark?: BulwarkView | null;
   /** Tidebound Tides (T6): tide facts for the title card, the warning and the heat map. Null when Tides is off. */
   tide?: TideView | null;
 }
 
-export interface PirateView {
-  id: string;
-  hexId: number;
-  strength: number;
-  mode: 'roam' | 'flee';
+export interface BulwarkZoneView {
+  id: number;
+  hexIds: number[];
+  complete: boolean;
+  controller: string | null;
+  /** Guest id -> tax meter in twentieths (a card is taken at 20). */
+  meters: Record<string, number>;
+  permits: string[];
+  vp: Record<string, number>;
 }
 
-export interface WreckView {
-  id: string;
-  hexId: number;
-  site: 'sea' | 'shore';
-  countdown: number;
-  shoreDir: { dq: number; dr: number } | null;
+export interface BulwarkView {
+  zones: BulwarkZoneView[];
+  pending: number[][];
+  gates: { vertexId: number; arch: number; open: boolean; zoneId: number }[];
+  damaged: Record<number, number>;
+  lastOverthrow: { round: number; zoneId: number; from: string | null; to: string } | null;
+}
+
+export interface EventTimelineItemView {
+  cardId: string;
+  title: string;
+  icon?: string;
+  round: number;
+  detail?: string;
+}
+
+export interface EventTimelineView {
+  upcoming: EventTimelineItemView[];
+  last: { cardId: string; title: string; icon?: string; round: number } | null;
 }
 
 export interface TideView {
   level: number;
   levelName: string;
   round: number;
-  /** A tide rose at the start of this round (for the title card). */
-  rose: { round: number; spring: boolean; count: number } | null;
+  /** The tide up now (0 = calm), and the round at whose start it retreats (null when calm). Tides are Event Deck cards since 2026-11-24. */
+  height: number;
+  untilRound: number | null;
+  /** A tide rose at the start of this round (for the title card): its height, until when, tiles under water, and whether it rose on a tide already up. */
+  rose: { round: number; height: number; untilRound: number; count: number; stacked: boolean } | null;
   /** A tide will rise at the next round start (shown during the last turn of this round). */
-  warning: { round: number; spring: boolean; count: number } | null;
+  warning: { round: number; height: number; rounds: number; count: number } | null;
   /** Height of every visible land tile (1 to 3). Null when all tiles are the same, so the heat map toggle stays hidden. */
   elevation: Record<number, number> | null;
 }
