@@ -12,6 +12,8 @@ What every file does. Paths are relative to the repo root. Every source file sta
 | `vitest.config.ts` | Test runner settings: the defaults, minus `retired/` |
 | `retired/` | Retired files kept for reference with a `[del.]` prefix (not compiled, not run): the old pirate board layer, pirate icon and their tests, the old wreck tests, the old cluster-schedule tide tests |
 | `Dockerfile`, `.dockerignore` | Two-stage Node 20 image, runs `dist/main.js` on port 3000 |
+| `public/manifest.json`, `public/sw.js`, `public/icon*.png`, `public/icon.svg`, `public/apple-touch-icon.png` | PC web app (branch `pc-web`): install manifest, offline-shell service worker (network first), icons |
+| `.github/workflows/deploy-pc-web.yml` | Builds the `pc-web` branch (typecheck, tests, build) and publishes `dist/public` to GitHub Pages; the game server runs in the host's browser tab |
 | `render.yaml` | Render host (Singapore, free plan, health check `/health`, auto deploy) |
 | `.env.example` | Environment variables (`PORT`) |
 | `public/index.html` | The single HTML page: name page, setup page, lobby, board, menus |
@@ -169,6 +171,7 @@ What every file does. Paths are relative to the repo root. Every source file sta
 | `main.ts` | server entry (Express and Socket.io, /health, bot training log endpoints, serves the client) |
 | `mapmenu.ts` | map menu data (the registry's map options, quick starts, DLC/addon catalog and scenarios as plain JSON) |
 | `net.ts` | socket broadcast (sends each human player their own view, clears one-shot effects, wakes the bots) |
+| `p2pHost.ts` | embedded browser/mobile host server adapter (runs the authoritative server and bots locally in-app for P2P player-hosted rooms) |
 | `persistence.ts` | S0.15 cross-game bot memory & player profile persistence (Service 19; JSON disk store + portable base64url export/import for Render free tier) |
 | `presets.ts` | custom map presets (the lobby map as plain JSON: save, validate, rebuild) |
 | `rooms.ts` | rooms (registry of rooms, lobby roster, status, helpers over the engine game) |
@@ -241,7 +244,7 @@ What every file does. Paths are relative to the repo root. Every source file sta
 | `render/terrainCanvas.ts` | 2D canvas board renderer (full-board static atlas + crisp vector zoom for terrain, coastlines, ports, fish, overlays, and frustum-culled build spots) |
 | `render/trade.ts` | active trade offer stack (top right), per-offer timers, trade responses and counter-offer editor |
 | `render/turnclock.ts` | turn clock readout and countdown bar in the turn pill, plus the top-right ocean game timer & round number HUD |
-| `socket.ts` | the single socket.io connection shared by all client modules |
+| `socket.ts` | unified P2P and local-host socket transport (WebRTC PeerJS + BroadcastChannel + embedded host server for serverless invite-code multiplayer) |
 | `store.ts` | shared mutable client UI state (game state, build and drawer modes, camera, selections) with setters |
 | `techView.ts` | tech tree pan and zoom (pure view maths: clamp, zoom about a point, pan, and when the costs show) |
 | `types.ts` | loose client-side view types (PlayerView, GameState, Resources) |
@@ -311,6 +314,7 @@ What every file does. Paths are relative to the repo root. Every source file sta
 | `visuals.test.ts` | R8.5 client copy of the manifest (`client/visuals.ts`): empty before it arrives, a late arrival asks for one re-render, a resend asks for none, listeners, reset, junk and malformed entries dropped, own copy |
 | `visualsEvent.test.ts` | R8.4 `visuals` socket event: sent to every player and spectator before `gameState`, once per addon-set key, resent on reconnect or a new spectator, a lobby toggle changes the key, real content when a def has a visual |
 | `turnhistory.test.ts` | Turn history recorder (`recordTurnHistory`): setup placements under round 0, rolls, consolidated production, builds, dev cards, robber and steals, bank trades, discards on a 7, rounds advance; trade replies make no empty turn and log on the current player's turn, Monopoly / Knight / Year of Plenty detail, engine log lines folded in once (`takeNewLogLines`) |
+| `mobileP2P.test.ts` | Embedded host (`server/p2pHost.ts`): a client can create and join a room through the in-page server, and return to World Setup with `rematchLobby({ openSetup: true })` |
 | `tideboundmapdefaults.test.ts` | Turning Tidebound on in the lobby (`applyTideboundMapDefaults`): islands + wide water picks, radius raised to `TIDEBOUND_MAP_RADIUS`, a bigger host radius kept, and `techTreeOn` enabled by default |
 | `techpanelview.test.ts` | Tech tree pan and zoom maths (`client/techView.ts`, Bugs 2 and 3): default view, scale limits, zoom keeps the point under the cursor, zoom out and back, pan clamped to the world edges (none at scale 1, a smaller world stays inside), `viewCss`, and `costsVisible` (costs show from `COST_MIN_SCALE` up, hidden when zoomed out) |
 | `elevationtint.test.ts` | Tidebound elevation heat map tint (`--elev-1` to `--elev-3` in `client/styles.css`, light and dark): three opaque levels, each clearly a different colour, orange at height 1 and green at height 3 (2026-11-24) |

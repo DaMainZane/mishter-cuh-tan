@@ -1,4 +1,4 @@
-// MODULE: socket handlers (lobby editing + game actions; every game action goes through engine dispatch) | DEPENDS ON: packs/base/constants, packs/base/robbing, server/bots/dialogue, server/bots/tiers, server/debug, server/game, +8 more | USED BY: server/main
+// MODULE: socket handlers (lobby editing + game actions; every game action goes through engine dispatch) | DEPENDS ON: packs/base/constants, packs/base/robbing, server/bots/dialogue, server/bots/tiers, server/debug, server/game, +8 more | USED BY: server/main, server/p2pHost
 import type { Server } from 'socket.io';
 import { AVATARS, PLAYER_COLORS } from '../shared';
 import { victimsOnHex } from '../packs/base/robbing';
@@ -304,7 +304,7 @@ export function registerSocketHandlers(io: Server): void {
       if (candidateRoom.game) {
         return addSpectator(candidateRoom, socket, cleanName, cleanClientId, 'Game in progress — joined as spectator!');
       }
-      if (candidateRoom.setup) return socket.emit('errorMsg', 'Host is creating world');
+      if (!cleanCode && candidateRoom.setup) return socket.emit('errorMsg', 'Host is creating world');
       if (candidateRoom.lobbyPlayers.some(p => p.id === socket.id) || (candidateRoom.spectators || []).some(s => s.id === socket.id)) return;
       if (candidateRoom.lobbyPlayers.length >= candidateRoom.settings.maxPlayers) {
         return addSpectator(candidateRoom, socket, cleanName, cleanClientId, 'Lobby seats full — joined as spectator!');
@@ -455,7 +455,7 @@ export function registerSocketHandlers(io: Server): void {
         return;
       }
 
-      if (!room.game && room.setup) {
+      if (!cleanCode && !room.game && room.setup) {
         socket.emit('reconnectFailed', { code: cleanCode });
         socket.emit('errorMsg', 'Host is creating world');
         return;
@@ -684,10 +684,11 @@ export function registerSocketHandlers(io: Server): void {
       broadcastRoom(room);
     }));
 
-    socket.on('rematchLobby', safe(({ code }) => {
+    socket.on('rematchLobby', safe(({ code, openSetup }) => {
       const room = rooms[code];
       if (!room) return;
       rematch(room);
+      if (openSetup && room.hostId === socket.id) room.setup = true;
       broadcastRoom(room);
     }));
 

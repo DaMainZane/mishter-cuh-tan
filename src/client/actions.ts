@@ -113,6 +113,44 @@ function getRequiredPlayerName(): string | null {
   return name;
 }
 
+/** An invite code typed, pasted, or inside a link (?room=CODE). */
+function extractRoomCode(raw: string): string {
+  const text = String(raw || '').trim();
+  const matchParam = text.match(/[?&]room=([A-Za-z0-9]{4,8})/i);
+  if (matchParam) return matchParam[1].toUpperCase();
+  return text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+}
+
+export function pasteInviteCode(): void {
+  const input = document.getElementById('roomCodeInput') as HTMLInputElement | null;
+  if (!navigator.clipboard?.readText) {
+    input?.focus();
+    showToast('Press Ctrl+V in the invite code box.');
+    return;
+  }
+  navigator.clipboard.readText().then(
+    (clip) => {
+      const code = extractRoomCode(clip);
+      if (input && code) {
+        input.value = code;
+        playTone(620, 0.06);
+        showToast(`Invite code ${code} pasted`);
+      } else {
+        showToast('No invite code in the clipboard.');
+      }
+    },
+    () => {
+      input?.focus();
+      showToast('Press Ctrl+V in the invite code box.');
+    }
+  );
+}
+
+/** Serverless mode: this page runs the game server itself (host.js). */
+function embeddedHost(): { getRoomCodes: () => string[]; exportTrainingLogs?: (code?: string) => string } | null {
+  return (globalThis as any).__HEX_EMBEDDED_HOST__ || null;
+}
+
 export function createRoom(spectate = false): void {
   const name = getRequiredPlayerName();
   if (!name) return;
@@ -122,8 +160,17 @@ export function createRoom(spectate = false): void {
 export function joinRoom(): void {
   const name = getRequiredPlayerName();
   if (!name) return;
+  const codeInput = document.getElementById('roomCodeInput') as HTMLInputElement | null;
+  const code = extractRoomCode(codeInput?.value || '');
+  if (codeInput) codeInput.value = code;
+  const host = embeddedHost();
+  if (!code && host && host.getRoomCodes().length === 0) {
+    showToast("Enter your friend's invite code to join.");
+    codeInput?.focus();
+    return;
+  }
   socket.emit('joinRoom', {
-    code: (document.getElementById('roomCodeInput') as HTMLInputElement).value,
+    code,
     name,
     clientId: getClientId()
   });
@@ -132,8 +179,17 @@ export function joinRoom(): void {
 export function spectateRoom(): void {
   const name = getRequiredPlayerName();
   if (!name) return;
+  const codeInput = document.getElementById('roomCodeInput') as HTMLInputElement | null;
+  const code = extractRoomCode(codeInput?.value || '');
+  if (codeInput) codeInput.value = code;
+  const host = embeddedHost();
+  if (!code && host && host.getRoomCodes().length === 0) {
+    showToast('Enter an invite code to spectate a friend\'s game.');
+    codeInput?.focus();
+    return;
+  }
   socket.emit('spectateRoom', {
-    code: (document.getElementById('roomCodeInput') as HTMLInputElement).value,
+    code,
     name,
     clientId: getClientId()
   });
@@ -166,6 +222,21 @@ export function rejoinSavedRoom(): void {
 }
 
 export function downloadTrainingLog(): void {
+  const host = embeddedHost();
+  if (host && typeof host.exportTrainingLogs === 'function') {
+    const jsonl = host.exportTrainingLogs(state?.code);
+    const url = URL.createObjectURL(new Blob([jsonl || ''], { type: 'application/x-ndjson;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bot-training-${state?.code || 'all'}.jsonl`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    playTone(600, 0.08);
+    showToast('Downloading AI bot training log (.jsonl)');
+    return;
+  }
   const roomQuery = state?.code ? `?room=${encodeURIComponent(state.code)}&format=jsonl` : '?format=jsonl';
   const a = document.createElement('a');
   a.href = `/api/bot-training-logs${roomQuery}`;
@@ -179,10 +250,12 @@ export function downloadTrainingLog(): void {
 
 export function copyInviteLink(): void {
   if (!state) return;
-  const url = `${window.location.origin}/?room=${state.code}`;
+  const code = state.code;
+  const base = `${window.location.origin}${window.location.pathname.replace(/index\.html$/i, '')}`;
+  const url = `${base}?room=${code}`;
   navigator.clipboard.writeText(url).then(
-    () => showToast('Invite link copied'),
-    () => showToast(url)
+    () => showToast(`Invite link copied. Code: ${code}`),
+    () => showToast(`Invite code: ${code}`)
   );
   playTone(660, 0.1);
 }

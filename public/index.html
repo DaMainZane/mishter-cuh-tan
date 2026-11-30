@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#d9893b" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
   <title>Colonist Custom: Online Catan with Bots and a Map Painter</title>
   <meta name="description" content="Customizable online multiplayer Catan with bots, full trading and a custom map painter" />
   <meta property="og:title" content="Colonist Custom: Online Catan with Bots and a Map Painter" />
@@ -11,8 +16,8 @@
     // Apply the saved theme before first paint so the page never flashes the wrong one.
     try { var t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
-  <script src="/socket.io/socket.io.js"></script>
-  <link rel="stylesheet" href="/app.css" />
+  <script src="/socket.io/socket.io.js" onerror="this.remove()"></script>
+  <link rel="stylesheet" href="./app.css" />
 </head>
 <body>
 
@@ -26,8 +31,11 @@
         <input id="playerNameInput" class="text-input" type="text" placeholder="Enter your nickname..." maxlength="15" autocomplete="off" />
         <button id="rejoinLastGameBtn" class="btn primary" style="display:none;" onclick="rejoinSavedRoom()"><span data-icon="refresh" data-size="18"></span><span id="rejoinLastGameLbl">Reconnect</span></button>
         <button class="btn primary" onclick="createRoom()"><span data-icon="plus" data-size="18"></span>Create game</button>
-        <!-- Filled from an invite link (?room=CODE). Otherwise Join takes the newest open lobby. -->
-        <input id="roomCodeInput" type="hidden" />
+        <!-- Invite code: typed, pasted, or filled from an invite link (?room=CODE). -->
+        <div class="invite-code-row">
+          <input id="roomCodeInput" class="text-input invite-code-input" type="text" placeholder="Invite code (to join a friend)" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" onkeydown="if(event.key==='Enter')joinRoom()" />
+          <button class="btn invite-paste-btn" type="button" onclick="pasteInviteCode()" title="Paste invite code from the clipboard">Paste</button>
+        </div>
         <button class="btn" onclick="joinRoom()"><span data-icon="users" data-size="18"></span>Join game</button>
         <button class="btn" onclick="spectateRoom()"><span data-icon="eye" data-size="18"></span>Spectate game</button>
       </div>
@@ -442,6 +450,15 @@
     </div>
   </div>
 
-  <script src="/app.js"></script>
+  <script src="./host.js"></script>
+  <script src="./app.js"></script>
+  <script>
+    // Installable app + offline shell. Needs https or localhost.
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>

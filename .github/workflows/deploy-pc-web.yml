@@ -1,0 +1,57 @@
+name: Deploy PC web app (serverless invite codes) to GitHub Pages
+
+# The PC web app lives on the pc-web branch: the game server runs inside the host's browser tab
+# (src/server/p2pHost.ts -> host.js), friends join with an invite code over WebRTC.
+# One-time setup in the repo: Settings > Pages > Source = "GitHub Actions", and
+# Settings > Environments > github-pages > allow the pc-web branch to deploy.
+
+on:
+  push:
+    branches:
+      - pc-web
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-pc-web
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Typecheck, test and build the web bundle
+        run: |
+          npm run typecheck
+          npx vitest run
+          npm run build
+          touch dist/public/.nojekyll
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
