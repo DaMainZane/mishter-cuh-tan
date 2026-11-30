@@ -13,6 +13,7 @@ What every file does. Paths are relative to the repo root. Every source file sta
 | `retired/` | Retired files kept for reference with a `[del.]` prefix (not compiled, not run): the old pirate board layer, pirate icon and their tests, the old wreck tests, the old cluster-schedule tide tests |
 | `Dockerfile`, `.dockerignore` | Two-stage Node 20 image, runs `dist/main.js` on port 3000 |
 | `public/manifest.json`, `public/sw.js`, `public/icon*.png`, `public/icon.svg`, `public/apple-touch-icon.png` | PC web app (branch `pc-web`): install manifest, offline-shell service worker (network first), icons |
+| `PC Web Setup.md` | Handoff for the repo owner: the one-time GitHub Pages settings for the `pc-web` branch, how to use the app, what failed or is unverified |
 | `.github/workflows/deploy-pc-web.yml` | Builds the `pc-web` branch (typecheck, tests, build) and publishes `dist/public` to GitHub Pages; the game server runs in the host's browser tab |
 | `render.yaml` | Render host (Singapore, free plan, health check `/health`, auto deploy) |
 | `.env.example` | Environment variables (`PORT`) |
