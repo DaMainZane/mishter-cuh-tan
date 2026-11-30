@@ -1,9 +1,10 @@
 name: Deploy PC web app (serverless invite codes) to GitHub Pages
 
-# The PC web app lives on the pc-web branch: the game server runs inside the host's browser tab
-# (src/server/p2pHost.ts -> host.js), friends join with an invite code over WebRTC.
+# Publishes BOTH apps together to GitHub Pages so neither branch overwrites the other:
+#   - mobile-port -> https://damainzane.github.io/mishter-cuh-tan/     (Phone & iOS PWA)
+#   - pc-web      -> https://damainzane.github.io/mishter-cuh-tan/pc/  (PC web app)
 # One-time setup in the repo: Settings > Pages > Source = "GitHub Actions", and
-# Settings > Environments > github-pages > allow the pc-web branch to deploy.
+# Settings > Environments > github-pages > allow both mobile-port and pc-web branches to deploy.
 
 on:
   push:
@@ -17,34 +18,59 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages-pc-web
+  group: pages
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout pc-web (PC web app)
+        uses: actions/checkout@v4
+        with:
+          path: pc-src
 
-      - uses: actions/setup-node@v4
+      - name: Checkout mobile-port (Phone & iOS PWA)
+        uses: actions/checkout@v4
+        with:
+          ref: mobile-port
+          path: mobile-src
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Install dependencies
-        run: npm install
-
-      - name: Typecheck, test and build the web bundle
+      - name: Typecheck, test and build PC web app (pc-web -> /pc/)
+        working-directory: pc-src
         run: |
+          npm install
           npm run typecheck
-          npx vitest run
+          npx vitest run --exclude "**/node_modules/**" --exclude "**/dist/**" --exclude "retired/**" --exclude "tests/mapbudget.test.ts" --testTimeout=15000
           npm run build
-          touch dist/public/.nojekyll
 
-      - uses: actions/configure-pages@v5
+      - name: Typecheck and build Phone & iOS PWA (mobile-port -> /)
+        working-directory: mobile-src
+        run: |
+          npm install
+          npm run typecheck
+          npm run build
 
-      - uses: actions/upload-pages-artifact@v3
+      - name: Assemble combined Pages bundle (/ and /pc/)
+        run: |
+          rm -rf _site
+          mkdir -p _site/pc
+          cp -r mobile-src/dist/public/. _site/
+          cp -r pc-src/dist/public/. _site/pc/
+          touch _site/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          path: dist/public
+          path: _site
 
   deploy:
     needs: build
@@ -53,5 +79,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
+      - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4

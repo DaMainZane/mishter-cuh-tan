@@ -2,6 +2,7 @@
   "name": "Colonist Custom: Online Catan (PC web app)",
   "short_name": "Colonist Custom",
   "description": "Free, open-source multiplayer Catan-style board game with P2P invite codes, bots, and map painter",
+  "id": "./index.html",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
