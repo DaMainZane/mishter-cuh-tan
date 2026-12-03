@@ -5,6 +5,7 @@ import { ruleFoldValues } from '../src/client/render/setup';
 import { createRoom, humanIds, rooms } from '../src/server/rooms';
 import { makeStateBuilder } from '../src/server/view';
 import { startGame } from '../src/server/game';
+import { mergeSettingsDetailed } from '../src/server/lobby';
 
 describe('world setup page flag and spectator mode', () => {
   it('a new room starts on the setup page and the host can leave it', () => {
@@ -110,5 +111,24 @@ describe('rule fold titles show the current values', () => {
     expect(v.foldValTimers).toBe('90 s turns +5 s · trades 30 s');
     expect(v.foldValEvents).toBe('Events on, 1 fate token · tech tree on');
     expect(v.foldValPieces).toBe('15 roads · 5 settlements · 1 city');
+  });
+});
+
+describe('DLC tech tree auto-enable', () => {
+  it('auto-enables tech tree when enabling any DLC while still allowing explicit override', () => {
+    const room = createRoom('host-dlc-tech', 'Host');
+    try {
+      expect(room.settings.techTreeOn).toBe(false);
+      const { settings: withBulwark } = mergeSettingsDetailed({ dlc: { bulwark: true } }, room.settings);
+      expect(withBulwark.techTreeOn).toBe(true);
+
+      const { settings: turnedOff } = mergeSettingsDetailed({ techTreeOn: false }, withBulwark);
+      expect(turnedOff.techTreeOn).toBe(false);
+
+      const { settings: withTidebound } = mergeSettingsDetailed({ dlc: { tidebound: true } }, turnedOff);
+      expect(withTidebound.techTreeOn).toBe(true);
+    } finally {
+      delete rooms[room.code];
+    }
   });
 });

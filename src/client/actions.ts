@@ -363,10 +363,12 @@ export function toggleDlc(dlcId: string): void {
   const curDlc = state.settings?.dlc && typeof state.settings.dlc === 'object' ? { ...state.settings.dlc } : {};
   curDlc[dlcId] = !curDlc[dlcId];
   const newSettings: Record<string, any> = { dlc: curDlc };
-  if (dlcId === 'tidebound' && curDlc[dlcId]) {
+  if (curDlc[dlcId]) {
     newSettings.techTreeOn = true;
-    // Tidebound's tides, pirates and shipwrecks are Event Deck cards, so the deck comes on with it.
-    newSettings.eventsOn = true;
+    if (dlcId === 'tidebound') {
+      // Tidebound's tides, pirates and shipwrecks are Event Deck cards, so the deck comes on with it.
+      newSettings.eventsOn = true;
+    }
   }
   socket.emit('updateSettings', { code: state.code, newSettings });
   playTone(curDlc[dlcId] ? 560 : 440, 0.05);
@@ -376,11 +378,15 @@ export function toggleAddon(addonId: string): void {
   if (!state || !requireHost('change addon settings')) return;
   const packId = addonId.split('.')[0];
   const curDlc = state.settings?.dlc && typeof state.settings.dlc === 'object' ? { ...state.settings.dlc } : {};
-  if (!curDlc[packId]) curDlc[packId] = true;
+  const turningOnDlc = !curDlc[packId];
+  if (turningOnDlc) curDlc[packId] = true;
   const curAddons = state.settings?.addons && typeof state.settings.addons === 'object' ? { ...state.settings.addons } : {};
   const currentlyOn = curAddons[addonId] !== false;
   curAddons[addonId] = !currentlyOn;
-  socket.emit('updateSettings', { code: state.code, newSettings: { dlc: curDlc, addons: curAddons } });
+  socket.emit('updateSettings', {
+    code: state.code,
+    newSettings: { dlc: curDlc, addons: curAddons, ...(turningOnDlc ? { techTreeOn: true } : {}) }
+  });
   playTone(curAddons[addonId] ? 540 : 460, 0.04);
 }
 
@@ -474,9 +480,13 @@ export function enableAddonWithDeps(addonId: string): void {
   if (!state || !requireHost('enable addon dependencies')) return;
   const curDlc = state.settings?.dlc && typeof state.settings.dlc === 'object' ? { ...state.settings.dlc } : {};
   const curAddons = state.settings?.addons && typeof state.settings.addons === 'object' ? { ...state.settings.addons } : {};
+  let turnedOnDlc = false;
   const enableRecursive = (id: string) => {
     const packId = id.split('.')[0];
-    if (packId) curDlc[packId] = true;
+    if (packId) {
+      if (!curDlc[packId]) turnedOnDlc = true;
+      curDlc[packId] = true;
+    }
     curAddons[id] = true;
   };
   enableRecursive(addonId);
@@ -504,7 +514,10 @@ export function enableAddonWithDeps(addonId: string): void {
   for (const dep of knownDeps[addonId] || []) {
     enableRecursive(dep);
   }
-  socket.emit('updateSettings', { code: state.code, newSettings: { dlc: curDlc, addons: curAddons } });
+  socket.emit('updateSettings', {
+    code: state.code,
+    newSettings: { dlc: curDlc, addons: curAddons, ...(turnedOnDlc ? { techTreeOn: true } : {}) }
+  });
   playTone(580, 0.06);
 }
 
