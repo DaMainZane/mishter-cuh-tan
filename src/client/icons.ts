@@ -147,6 +147,7 @@ const UI_ICONS: Record<string, string> = {
   pirate: `<path d="M5 21V3.5"/><path d="M5 4h14l-2.5 4.5L19 13H5"/><path d="M9.5 6.5l5 4M14.5 6.5l-5 4"/>`,
   house: `<path ${FILL} d="M12 3.5L3.5 11H6v8.5h12V11h2.5z"/>`,
   city: `<path ${FILL} d="M3.5 20V9.5l4-4 4 4V20zM12.5 20v-7h8v7z"/>`,
+  castle: `<path d="M4 20V7h3v3h3V7h4v3h3V7h3v13z"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/>`,
   sword: `<path d="M10 14L19 5M7.5 11.5l5 5M10 14l-5 5"/>`,
   waves: `<path d="M3 9q3-3 6 0t6 0 6 0M3 15q3-3 6 0t6 0 6 0"/>`,
   map: `<path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6zM9 4v14M15 6v14"/>`,
