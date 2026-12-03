@@ -618,7 +618,7 @@ export function registerSocketHandlers(io: Server): void {
           // Tidebound's tides, pirates and shipwrecks are Event Deck cards, so a Tidebound scenario always has the deck on.
           eventsOn: !!sc.eventsOn || !!resetDlc.tidebound,
           fateTokens: sc.fateTokens ?? 2,
-          ...(resetDlc.tidebound ? { techTreeOn: true } : {})
+          ...(Object.values(resetDlc).some(Boolean) ? { techTreeOn: true } : {})
         },
         room.settings
       );
