@@ -483,10 +483,15 @@ export function enableAddonWithDeps(addonId: string): void {
   // Also enable known cross-addon and cross-DLC deps
   const knownDeps: Record<string, string[]> = {
     'heartland.harvest_festival': ['heartland.estates'],
+    'tidebound.rickety_bridges': ['tidebound.bridges'],
     'tidebound.harbors': ['tidebound.ships'],
     'tidebound.rising_sea': ['tidebound.bridges'],
     'bulwark.gates': ['bulwark.walls'],
     'bulwark.garrison': ['bulwark.walls'],
+    'bulwark.gatehouse': ['bulwark.walls'],
+    'bulwark.high_ground': ['bulwark.walls'],
+    'bulwark.wall_decay': ['bulwark.walls'],
+    'bulwark.wall_tiers': ['bulwark.walls'],
     'ledger.contracts': ['ledger.coins'],
     'ledger.loans': ['ledger.coins'],
     'wayfarers.relics': ['wayfarers.outposts'],

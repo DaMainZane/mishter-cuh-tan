@@ -18,7 +18,7 @@ const SETUP_TABS: SetupTab[] = ['players', 'world', 'rules'];
 let setupTab: SetupTab = 'players';
 /** DLC rows the host opened. A row only opens while its DLC is on. */
 const openDlcs = new Set<string>();
-type PreviewDrawer = 'tidebound' | 'rules' | null;
+type PreviewDrawer = 'tidebound' | 'bulwark' | 'rules' | null;
 let previewDrawer: PreviewDrawer = null;
 
 /** Shows one tab's panel and marks its tab selected (roving tabindex, so arrow keys move between tabs). */
@@ -67,8 +67,8 @@ export function openDlcRow(id: string, turningOn: boolean): void {
   if (turningOn) openDlcs.add(id);
 }
 
-/** Toggle the compact Tidebound or Rules quick-edit drawer inside the sticky map preview card. */
-export function togglePreviewDrawer(mode: 'tidebound' | 'rules'): void {
+/** Toggle the compact Tidebound, Bulwark, or Rules quick-edit drawer inside the sticky map preview card. */
+export function togglePreviewDrawer(mode: 'tidebound' | 'bulwark' | 'rules'): void {
   previewDrawer = previewDrawer === mode ? null : mode;
   drawScenariosAndDlcs();
 }
@@ -419,7 +419,7 @@ function drawScenariosAndDlcs(): void {
     summaryBox.classList.toggle('has-dep-prompt', blockedAddons.length > 0);
   }
 
-  // 3b. Quick Tidebound & Rules controls embedded inside the sticky map preview card
+  // 3b. Quick Tidebound, Bulwark & Rules controls embedded inside the sticky map preview card
   const previewCard = document.getElementById('setupPreviewCard');
   const setupSide = document.getElementById('setupSide');
   const previewBar = document.getElementById('setupPreviewBar');
@@ -432,6 +432,12 @@ function drawScenariosAndDlcs(): void {
   const isTideOn = dlcMap.tidebound === true;
   const tideAddonList = tideDlc.addons.map(id => addons.get(id)).filter((a): a is AddonInfoView => !!a);
   const activeTideCount = tideAddonList.filter(a => enabledAddons.has(a.id)).length;
+
+  const bulwarkDlc = dlcs.find(d => d.id === 'bulwark') || { id: 'bulwark', name: 'Bulwark', addons: [] };
+  const isBulwarkOn = dlcMap.bulwark === true;
+  const bulwarkAddonList = bulwarkDlc.addons.map(id => addons.get(id)).filter((a): a is AddonInfoView => !!a);
+  const activeBulwarkCount = bulwarkAddonList.filter(a => enabledAddons.has(a.id)).length;
+
   const vpVal = Number.isFinite(Number(s.vpToWin)) ? Number(s.vpToWin) : 10;
   const radVal = Number.isFinite(Number(s.boardRadius)) ? Number(s.boardRadius) : 2;
   const discardVal = Number.isFinite(Number(s.cardDiscardLimit)) ? Number(s.cardDiscardLimit) : 7;
@@ -440,47 +446,62 @@ function drawScenariosAndDlcs(): void {
   const fogVal = Number.isFinite(Number(s.fogTiles)) ? Number(s.fogTiles) : 0;
 
   if (previewBar) {
-    const tideMeta = isTideOn ? `${activeTideCount}/${tideAddonList.length}` : 'Off';
-    previewBar.innerHTML = `
-      <div class="sp-btn-group sp-tidebound${isTideOn ? ' is-on' : ''}${previewDrawer === 'tidebound' ? ' is-open' : ''}">
-        <button type="button" class="sp-action-btn" aria-expanded="${previewDrawer === 'tidebound'}" aria-controls="setupPreviewDrawer" onclick="togglePreviewDrawer('tidebound')">
-          <span class="sp-btn-icon">${uiIcon('waves', 15)}</span>
-          <span class="sp-btn-title">Tidebound</span>
-          <span class="sp-btn-meta">${esc(tideMeta)}</span>
-          <span class="sp-caret">${uiIcon('chevronDown', 14)}</span>
+    const renderDlcPill = (
+      id: 'tidebound' | 'bulwark',
+      label: string,
+      iconName: string,
+      isOn: boolean,
+      activeCount: number,
+      totalCount: number
+    ) => {
+      const metaHtml = isOn ? `<span class="sp-btn-meta">${esc(activeCount)}/${esc(totalCount)}</span>` : '';
+      return `
+      <div class="sp-btn-group sp-${id}${isOn ? ' is-on' : ''}${previewDrawer === id ? ' is-open' : ''}">
+        <button type="button" class="sp-action-btn" aria-expanded="${previewDrawer === id}" aria-controls="setupPreviewDrawer" onclick="togglePreviewDrawer('${id}')">
+          <span class="sp-btn-icon">${uiIcon(iconName, 14)}</span>
+          <span class="sp-btn-title">${esc(label)}</span>
+          ${metaHtml}
+          <span class="sp-caret">${uiIcon('chevronDown', 13)}</span>
         </button>
-        <label class="sp-inline-switch" title="Toggle Tidebound expansion">
-          <input type="checkbox" class="setup-switch sp-switch" role="switch" aria-label="Toggle Tidebound" ${isTideOn ? 'checked' : ''}
-            onclick="event.preventDefault(); openDlcRow('tidebound', ${!isTideOn}); toggleDlc('tidebound')" />
+        <label class="sp-inline-switch" title="Toggle ${esc(label)} expansion">
+          <input type="checkbox" class="setup-switch sp-switch" role="switch" aria-label="Toggle ${esc(label)}" ${isOn ? 'checked' : ''}
+            onclick="event.preventDefault(); openDlcRow('${id}', ${!isOn}); toggleDlc('${id}')" />
         </label>
-      </div>
+      </div>`;
+    };
+    previewBar.innerHTML = `
+      ${renderDlcPill('tidebound', 'Tidebound', 'waves', isTideOn, activeTideCount, tideAddonList.length)}
+      ${renderDlcPill('bulwark', 'Bulwark', 'castle', isBulwarkOn, activeBulwarkCount, bulwarkAddonList.length)}
       <button type="button" class="sp-action-btn sp-rules${previewDrawer === 'rules' ? ' is-open' : ''}" aria-expanded="${previewDrawer === 'rules'}" aria-controls="setupPreviewDrawer" onclick="togglePreviewDrawer('rules')">
-        <span class="sp-btn-icon">${uiIcon('sliders', 15)}</span>
+        <span class="sp-btn-icon">${uiIcon('sliders', 14)}</span>
         <span class="sp-btn-title">Rules</span>
-        <span class="sp-btn-meta">${esc(vpVal)} VP · R${esc(radVal)}</span>
-        <span class="sp-caret">${uiIcon('chevronDown', 14)}</span>
+        <span class="sp-btn-meta">${esc(vpVal)} VP · Radius ${esc(radVal)}</span>
+        <span class="sp-caret">${uiIcon('chevronDown', 13)}</span>
       </button>`;
   }
+
+  const renderAddonChips = (addonList: AddonInfoView[], isPackOn: boolean): string =>
+    addonList
+      .map(a => {
+        const rawWanted = addonFlags[a.id] !== false;
+        const isActuallyOn = enabledAddons.has(a.id);
+        const missingDeps = (a.deps || []).filter(depId => !enabledAddons.has(depId));
+        const isBlocked = isPackOn && rawWanted && missingDeps.length > 0;
+        const onClick = isBlocked ? `enableAddonWithDeps('${esc(a.id)}')` : `toggleAddon('${esc(a.id)}')`;
+        const depNote = isBlocked
+          ? `<span class="sp-addon-dep">Needs ${esc(missingDeps.map(m => addons.get(m)?.name || m).join(', '))}</span>`
+          : '';
+        return `<button type="button" class="sp-addon-chip${isActuallyOn ? ' is-on' : ''}${isBlocked ? ' is-blocked' : ''}" aria-pressed="${isActuallyOn}" onclick="${onClick}" title="${esc(a.description || a.name)}">
+          <span class="sp-addon-dot" aria-hidden="true">${isActuallyOn ? uiIcon('check', 12) : ''}</span>
+          <span class="sp-addon-name">${esc(a.name)}${depNote}</span>
+        </button>`;
+      })
+      .join('');
 
   if (previewDrawerEl) {
     previewDrawerEl.hidden = !hasDrawer;
     if (previewDrawer === 'tidebound') {
-      const addonChips = tideAddonList
-        .map(a => {
-          const rawWanted = addonFlags[a.id] !== false;
-          const isActuallyOn = enabledAddons.has(a.id);
-          const missingDeps = (a.deps || []).filter(depId => !enabledAddons.has(depId));
-          const isBlocked = isTideOn && rawWanted && missingDeps.length > 0;
-          const onClick = isBlocked ? `enableAddonWithDeps('${esc(a.id)}')` : `toggleAddon('${esc(a.id)}')`;
-          const depNote = isBlocked
-            ? `<span class="sp-addon-dep">Needs ${esc(missingDeps.map(m => addons.get(m)?.name || m).join(', '))}</span>`
-            : '';
-          return `<button type="button" class="sp-addon-chip${isActuallyOn ? ' is-on' : ''}${isBlocked ? ' is-blocked' : ''}" aria-pressed="${isActuallyOn}" onclick="${onClick}" title="${esc(a.description || a.name)}">
-            <span class="sp-addon-dot" aria-hidden="true">${isActuallyOn ? uiIcon('check', 12) : ''}</span>
-            <span class="sp-addon-name">${esc(a.name)}${depNote}</span>
-          </button>`;
-        })
-        .join('');
+      const addonChips = renderAddonChips(tideAddonList, isTideOn);
 
       const sliders: string[] = [];
       if (enabledAddons.has('tidebound.tides')) {
@@ -514,6 +535,30 @@ function drawScenariosAndDlcs(): void {
         <div class="sp-drawer-head">
           <span class="sp-drawer-title">${uiIcon('waves', 14)}<span>Tidebound</span></span>
           <button type="button" class="sp-drawer-close" aria-label="Close Tidebound panel" onclick="closePreviewDrawer()">${uiIcon('close', 14)}</button>
+        </div>
+        ${bodyHtml}`;
+    } else if (previewDrawer === 'bulwark') {
+      const addonChips = renderAddonChips(bulwarkAddonList, isBulwarkOn);
+      const radiusNote =
+        enabledAddons.has('bulwark.walls') && radVal < 4
+          ? `<p class="sp-drawer-hint">Walled zones spawn on maps with radius 4+ (currently R${esc(radVal)}).</p>`
+          : '';
+      const bodyHtml = isBulwarkOn
+        ? `<div class="sp-addon-grid">${addonChips}</div>
+           ${radiusNote}
+           <div class="sp-drawer-foot">
+             <button type="button" class="sp-foot-btn" onclick="applyScenario('bulwark')">${uiIcon('map', 14)}<span>Load Bulwark continent map</span></button>
+           </div>`
+        : `<p class="sp-drawer-hint">Adds castles, walled zones with 30% tax, gatehouses, high ground, wall decay and stone walls.</p>
+           <div class="sp-cta-row">
+             <button type="button" class="btn sm" onclick="openDlcRow('bulwark', true); toggleDlc('bulwark')">Enable on this map</button>
+             <button type="button" class="btn sm primary" onclick="applyScenario('bulwark')">Bulwark continent</button>
+           </div>`;
+
+      previewDrawerEl.innerHTML = `
+        <div class="sp-drawer-head">
+          <span class="sp-drawer-title">${uiIcon('castle', 14)}<span>Bulwark</span></span>
+          <button type="button" class="sp-drawer-close" aria-label="Close Bulwark panel" onclick="closePreviewDrawer()">${uiIcon('close', 14)}</button>
         </div>
         ${bodyHtml}`;
     } else if (previewDrawer === 'rules') {

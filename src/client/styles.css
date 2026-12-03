@@ -1501,9 +1501,9 @@ svg#boardSvg:active { cursor: grabbing; }
 .pv-hex { stroke: var(--surface); stroke-width: 3; stroke-linejoin: round; }
 .pv-empty { fill: var(--ink-dim); font-size: 8px; font-weight: 700; }
 
-/* Quick Tidebound & Rules controls embedded inside the sticky map preview card */
+/* Quick Tidebound, Bulwark & Rules controls embedded inside the sticky map preview card */
 .setup-preview-bar {
-  display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap: 6px; align-items: stretch;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; align-items: stretch;
 }
 .sp-btn-group {
   display: flex; align-items: center; min-width: 0;
@@ -1512,7 +1512,7 @@ svg#boardSvg:active { cursor: grabbing; }
 .sp-btn-group.is-on { background: var(--surface-3); }
 .sp-btn-group.is-open { background: var(--surface-3); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .sp-action-btn {
-  flex: 1; min-width: 0; min-height: 38px; padding: 6px 9px;
+  flex: 1; min-width: 0; min-height: 36px; padding: 5px 9px;
   border: 0; border-radius: var(--r); background: var(--surface-2); color: var(--ink);
   font: inherit; font-size: 12.5px; font-weight: 700;
   display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
@@ -1521,15 +1521,16 @@ svg#boardSvg:active { cursor: grabbing; }
 .sp-btn-group .sp-action-btn { background: transparent; padding-right: 4px; }
 .sp-action-btn:hover { background: var(--surface-3); }
 .sp-btn-group .sp-action-btn:hover { background: transparent; }
+.sp-action-btn.sp-rules { min-height: 34px; padding: 5px 10px; }
 .sp-action-btn.sp-rules.is-open { background: var(--surface-3); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .sp-action-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sp-btn-icon { display: inline-flex; color: var(--ink-dim); flex-shrink: 0; }
 .sp-btn-group.is-on .sp-btn-icon,
 .sp-btn-group.is-open .sp-btn-icon,
 .sp-action-btn.is-open .sp-btn-icon { color: var(--ink); }
-.sp-btn-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-btn-title { margin-right: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sp-btn-meta {
-  margin-left: auto; font-size: 11px; font-weight: 600; color: var(--ink-dim);
+  font-size: 11px; font-weight: 600; color: var(--ink-dim);
   font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0;
 }
 .sp-btn-group.is-on .sp-btn-meta { color: var(--ink); }
@@ -1537,7 +1538,7 @@ svg#boardSvg:active { cursor: grabbing; }
 .sp-action-btn[aria-expanded="true"] .sp-caret { transform: rotate(180deg); color: var(--ink); }
 .sp-inline-switch {
   display: inline-flex; align-items: center; justify-content: center;
-  padding: 0 7px 0 4px; min-height: 38px; cursor: pointer; flex-shrink: 0;
+  padding: 0 6px 0 2px; min-height: 36px; cursor: pointer; flex-shrink: 0;
 }
 .setup-switch.sp-switch { width: 34px; height: 20px; }
 .setup-switch.sp-switch::after { top: 3px; left: 3px; width: 14px; height: 14px; }
@@ -1783,7 +1784,11 @@ button.dlc-expand:hover { background: var(--surface-3); }
     background: var(--bg); padding: 6px 0 6px; margin-top: -6px;
   }
   .setup-preview { padding: 8px 10px; gap: 7px; }
-  .setup-preview svg#setupPreview { height: 118px; }
+  .setup-preview-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .setup-preview-bar .sp-action-btn { padding: 5px 7px; font-size: 12px; gap: 5px; }
+  .setup-preview-bar .sp-btn-group .sp-action-btn { padding-right: 2px; }
+  .setup-preview-bar .sp-action-btn.sp-rules { grid-column: 1 / -1; padding: 5px 10px; }
+  .setup-preview svg#setupPreview { height: 112px; }
   .setup-preview.has-drawer svg#setupPreview { height: 84px; }
   .setup-side.has-drawer .setup-active-summary:not(.has-dep-prompt) { display: none; }
   .setup-active-summary { padding: 6px 10px; gap: 4px; }
