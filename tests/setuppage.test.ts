@@ -138,6 +138,24 @@ describe('shipped live expansion catalog (Tidebound + Bulwark)', () => {
       );
       expect(settings.dlc).toEqual({ tidebound: true, bulwark: true });
       expect(settings.addons).toEqual({ 'tidebound.tides': true, 'bulwark.walls': true });
+      expect(settings.techTreeOn).toBe(true);
+    } finally {
+      delete rooms[room.code];
+    }
+  });
+
+  it('auto-enables tech tree when enabling any DLC while still allowing explicit override', () => {
+    const room = createRoom('host-dlc-tech', 'Host');
+    try {
+      expect(room.settings.techTreeOn).toBe(false);
+      const { settings: withBulwark } = mergeSettingsDetailed({ dlc: { bulwark: true } }, room.settings);
+      expect(withBulwark.techTreeOn).toBe(true);
+
+      const { settings: turnedOff } = mergeSettingsDetailed({ techTreeOn: false }, withBulwark);
+      expect(turnedOff.techTreeOn).toBe(false);
+
+      const { settings: withTidebound } = mergeSettingsDetailed({ dlc: { tidebound: true } }, turnedOff);
+      expect(withTidebound.techTreeOn).toBe(true);
     } finally {
       delete rooms[room.code];
     }
