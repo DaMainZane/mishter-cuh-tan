@@ -438,7 +438,7 @@ export function applyScenario(scenarioId: string): void {
 
 export function toggleDlc(dlcId: string): void {
   if (!state || !requireHost('change DLC settings')) return;
-  const available = mapOptions?.dlcs?.length ? mapOptions.dlcs.some(d => d.id === dlcId) : dlcId === 'tidebound';
+  const available = mapOptions?.dlcs?.length ? mapOptions.dlcs.some(d => d.id === dlcId) : (dlcId === 'tidebound' || dlcId === 'bulwark');
   if (!available) return;
   const curDlc = state.settings?.dlc && typeof state.settings.dlc === 'object' ? { ...state.settings.dlc } : {};
   curDlc[dlcId] = !curDlc[dlcId];
@@ -455,7 +455,7 @@ export function toggleDlc(dlcId: string): void {
 export function toggleAddon(addonId: string): void {
   if (!state || !requireHost('change addon settings')) return;
   const packId = addonId.split('.')[0];
-  const available = mapOptions?.dlcs?.length ? mapOptions.dlcs.some(d => d.id === packId) : packId === 'tidebound';
+  const available = mapOptions?.dlcs?.length ? mapOptions.dlcs.some(d => d.id === packId) : (packId === 'tidebound' || packId === 'bulwark');
   if (!available) return;
   const curDlc = state.settings?.dlc && typeof state.settings.dlc === 'object' ? { ...state.settings.dlc } : {};
   if (!curDlc[packId]) curDlc[packId] = true;
@@ -562,9 +562,13 @@ export function enableAddonWithDeps(addonId: string): void {
     curAddons[id] = true;
   };
   enableRecursive(addonId);
-  // Also enable declared Tidebound addon dependencies
+  // Also enable declared expansion addon dependencies
   const knownDeps: Record<string, string[]> = {
-    'tidebound.rickety_bridges': ['tidebound.bridges']
+    'tidebound.rickety_bridges': ['tidebound.bridges'],
+    'bulwark.gatehouse': ['bulwark.walls'],
+    'bulwark.high_ground': ['bulwark.walls'],
+    'bulwark.wall_decay': ['bulwark.walls'],
+    'bulwark.wall_tiers': ['bulwark.walls']
   };
   const addonInfo = mapOptions?.addons?.find(a => a.id === addonId);
   const deps = addonInfo?.deps?.length ? addonInfo.deps : (knownDeps[addonId] || []);

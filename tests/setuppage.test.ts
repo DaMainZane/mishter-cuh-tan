@@ -79,10 +79,15 @@ describe('setup page layout (Players / World / Rules tabs)', () => {
     expect(mapmenu).not.toContain('startSavePreset()');
   });
 
-  it('embeds sticky map preview quick controls for Tidebound and Rules', () => {
+  it('embeds sticky map preview quick controls for Tidebound, Bulwark and Rules', () => {
     expect(page).toContain('id="setupSide"');
     expect(page).toContain('id="setupPreviewBar"');
     expect(page).toContain('id="setupPreviewDrawer"');
+    const setupSrc = readFileSync(join(__dirname, '../src/client/render/setup.ts'), 'utf8');
+    expect(setupSrc).toContain("renderDlcPill('tidebound'");
+    expect(setupSrc).toContain("renderDlcPill('bulwark'");
+    expect(setupSrc).toContain("previewDrawer === 'bulwark'");
+    expect(setupSrc).toContain("togglePreviewDrawer('rules')");
   });
 });
 
