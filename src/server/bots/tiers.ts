@@ -40,6 +40,12 @@ export interface TierProfile {
   leaderFrac: number;
   /** Offers per turn. */
   tradeProposals: number;
+  /** Max cards missing from a plan before the bot still posts a trade offer toward it. */
+  tradeMaxMissing: number;
+  /** Tries a player-to-player trade offer before resorting to a bank swap. */
+  tradeBeforeBank: boolean;
+  /** Actively takes fair, non-harmful table trades (secondary plans, hand balancing, smart counters) while still protecting locked plans and refusing leaders. */
+  activeTrader: boolean;
   /** Answers a bad offer from a human with a counter-offer. */
   counters: boolean;
   /** 0 = plays cards at once, 1 = times knights and Year of Plenty, 2 = also Monopoly on the likeliest card. */
@@ -79,7 +85,7 @@ const PROFILES: Record<TierId, TierProfile> = {
     id: 'main', label: 'Main',
     placementNoise: 3.0, blunderChance: 0.12, lookahead: 0, setupPlanning: 0, roadPlanning: 0,
     spendSlackFrac: 0, spendSlackMin: 0,
-    robberMode: 0, leaderFrac: 0.8, tradeProposals: 1, counters: false, devTiming: 0, awardChase: 0, blocking: 0, mercy: true,
+    robberMode: 0, leaderFrac: 0.8, tradeProposals: 2, tradeMaxMissing: 2, tradeBeforeBank: true, activeTrader: true, counters: true, devTiming: 0, awardChase: 0, blocking: 0, mercy: true,
     info: 'public', grudge: 0, coordination: false, lockdown: false, fogMode: 0, roomWeight: 0, hotNumbers: true, mistakes: true,
     thinkDelay: 1.2, chat: 'friendly'
   },
@@ -87,7 +93,7 @@ const PROFILES: Record<TierId, TierProfile> = {
     id: 'secondary', label: 'Secondary',
     placementNoise: 1.0, blunderChance: 0.04, lookahead: 1, setupPlanning: 1, roadPlanning: 1,
     spendSlackFrac: 0.1, spendSlackMin: 1,
-    robberMode: 1, leaderFrac: 0.7, tradeProposals: 2, counters: true, devTiming: 1, awardChase: 1, blocking: 1, mercy: false,
+    robberMode: 1, leaderFrac: 0.7, tradeProposals: 2, tradeMaxMissing: 2, tradeBeforeBank: false, activeTrader: false, counters: true, devTiming: 1, awardChase: 1, blocking: 1, mercy: false,
     info: 'estimate', grudge: 0.6, coordination: false, lockdown: false, fogMode: 1, roomWeight: 0.5, hotNumbers: false, mistakes: false,
     thinkDelay: 1.0, chat: 'neutral'
   },
@@ -95,7 +101,7 @@ const PROFILES: Record<TierId, TierProfile> = {
     id: 'overload', label: 'Overload',
     placementNoise: 0, blunderChance: 0, lookahead: 3, setupPlanning: 2, roadPlanning: 2,
     spendSlackFrac: 0.2, spendSlackMin: 2,
-    robberMode: 2, leaderFrac: 0.6, tradeProposals: 3, counters: true, devTiming: 2, awardChase: 2, blocking: 2, mercy: false,
+    robberMode: 2, leaderFrac: 0.6, tradeProposals: 3, tradeMaxMissing: 2, tradeBeforeBank: false, activeTrader: false, counters: true, devTiming: 2, awardChase: 2, blocking: 2, mercy: false,
     info: 'full', grudge: 1.5, coordination: true, lockdown: true, fogMode: 2, roomWeight: 0.8, hotNumbers: false, mistakes: false,
     thinkDelay: 0.8, chat: 'cold'
   }
