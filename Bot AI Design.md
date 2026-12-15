@@ -47,7 +47,7 @@ All numbers are starting guesses. The bot-vs-bot sims tune them.
 |---|---|---|---|---|
 | `robberTarget` | Where the robber goes | Biggest opposing production | Leader and VP weighted | Also hits the resource it needs, and times the move |
 | `leaderCutoff` | Refuses trades with anyone at or above this VP | win-2 | win-3 | win-4 |
-| `tradeProposals` | Offers per turn | 1, when 1 card short | Up to 2, with counter-offers | Up to 3, with sweeteners, aimed at the least threatening player |
+| `tradeProposals` | Offers per turn | Up to 2 (up to 2 short, tests table before bank, active fair trades & public-info counters) | Up to 2, with counter-offers | Up to 3, with sweeteners, aimed at the least threatening player |
 | `devTiming` | Dev card use | Plays immediately | Knights timed for Largest Army, VP cards held | Also Monopoly on the likeliest resource, Year of Plenty to finish a build |
 | `awardChase` | Longest Road / Largest Army | Opportunistic | Chases when 1-2 steps away | Chases both and breaks opponents' roads |
 | `blocking` | Takes spots opponents need | Never | Obvious cases only | Blocks the leader's best expansion |

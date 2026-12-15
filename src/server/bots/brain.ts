@@ -1013,7 +1013,7 @@ function judgeTrade(dc: Dc, trade: TradeState): 'accepted' | 'declined' {
   if (tier.grudge >= 1.5 && grudge >= 2) return 'declined';
   const needEdge = tier.grudge > 0 && grudge >= 2;
 
-  const { topPlan, surplus } = analyze(dc);
+  const { plans, topPlan, surplus } = analyze(dc);
   let helpsMissing = 0;
   let hurtsLocked = false;
   for (const r of ids) {
@@ -1031,10 +1031,42 @@ function judgeTrade(dc: Dc, trade: TradeState): 'accepted' | 'declined' {
     const getsScarce = ids.some(r => (trade.offer[r] || 0) > 0 && (p.resources[r] || 0) === 0);
     if (givesAbundant && getsScarce) return 'accepted';
   }
+
+  if (tier.activeTrader && !hurtsLocked) {
+    // Take a strictly profitable deal on spare cards even if the top build is already funded, so long as it won't push past the discard limit.
+    if (gets > gives && totalCards(p) + (gets - gives) <= dc.limit) return 'accepted';
+
+    // Accept a fair trade that advances a secondary build plan without cannibalizing cards that plan already needs.
+    if (gets >= gives) {
+      const helpsSecondary = plans.slice(1, 3).some(
+        pl =>
+          pl.missing.some(r => (trade.offer[r] || 0) > 0) &&
+          ids.every(r => (trade.request[r] || 0) === 0 || (p.resources[r] || 0) - (trade.request[r] || 0) >= (pl.cost[r] || 0))
+      );
+      if (helpsSecondary) return 'accepted';
+    }
+
+    // Diversify duplicates: trade a spare copy (keeping at least 1 in hand and never touching locked cards) for a resource currently at 0.
+    if (gets === gives) {
+      const givesDuplicateSpare = ids.every(
+        r => (trade.request[r] || 0) === 0 || (surplus[r] >= (trade.request[r] || 0) && (p.resources[r] || 0) >= 2)
+      );
+      const getsMissingType = ids.some(r => (trade.offer[r] || 0) > 0 && (p.resources[r] || 0) === 0);
+      if (givesDuplicateSpare && getsMissingType) return 'accepted';
+    }
+
+    // Smart 2-for-1 finishing move: pay 2 spare cards for the last card that finishes topPlan, only when beating our own bank ratio.
+    if (gives === 2 && gets === 1 && topPlan.missing.length === 1 && helpsMissing >= 1) {
+      const ratios = tradeRatios(g, reg, p.id);
+      const beatsBank = ids.every(r => (trade.request[r] || 0) === 0 || ratios[r] > gives);
+      if (beatsBank) return 'accepted';
+    }
+  }
+
   return 'declined';
 }
 
-/** A bad offer from a human, answered with "one of my spare cards for the card I am missing" (Secondary and up). */
+/** A bad offer from a human, answered with "one of my spare cards for the card I am missing". */
 function counterFor(dc: Dc, trade: TradeState): BotMove | null {
   const { g, reg, tier, mem } = dc;
   if (!tier.counters) return null;
@@ -1043,11 +1075,51 @@ function counterFor(dc: Dc, trade: TradeState): BotMove | null {
   if (!from || from.isBot) return null;
   if ((dc.vps.get(from.id) ?? 0) >= leaderCutoff(dc) || lockdownOn(dc, from.id)) return null;
 
-  const { topPlan, surplus } = analyze(dc);
+  const { plans, topPlan, surplus } = analyze(dc);
+  const ids = resIds(reg);
+
+  if (tier.activeTrader && tier.info === 'public') {
+    const isSameOneForOne = (give: string, want: string): boolean => {
+      const offTotal = ids.reduce((s, r) => s + (trade.offer[r] || 0), 0);
+      const reqTotal = ids.reduce((s, r) => s + (trade.request[r] || 0), 0);
+      return offTotal === 1 && reqTotal === 1 && (trade.offer[want] || 0) === 1 && (trade.request[give] || 0) === 1;
+    };
+    const pickGive = (want: string): string | undefined =>
+      ids
+        .filter(r => r !== want && surplus[r] >= 1 && (trade.offer[r] || 0) === 0 && !isSameOneForOne(r, want))
+        .sort((a, b) => {
+          // Prefer giving a card the human actually asked for, then our biggest spare pile.
+          const prefA = (trade.request[a] || 0) > 0 ? 1 : 0;
+          const prefB = (trade.request[b] || 0) > 0 ? 1 : 0;
+          return prefB - prefA || surplus[b] - surplus[a];
+        })[0];
+
+    // 1. If the human already offered a card we need (we only declined because of what they asked for), counter with a spare card.
+    const offeredWant =
+      topPlan.missing.find(r => (trade.offer[r] || 0) > 0) ??
+      plans.slice(1, 3).flatMap(pl => pl.missing).find(r => (trade.offer[r] || 0) > 0);
+    if (offeredWant) {
+      const give = pickGive(offeredWant);
+      if (give) return { type: 'counter_trade', payload: { tradeId: trade.id, offer: { [give]: 1 }, request: { [offeredWant]: 1 } } };
+    }
+
+    // 2. Otherwise, using only public info (never peeking at hands), ask for what we need when the human holds cards.
+    if (totalCards(from) >= 2) {
+      const want =
+        topPlan.missing.find(r => (trade.request[r] || 0) === 0) ??
+        plans.slice(1, 3).flatMap(pl => pl.missing).find(r => (trade.request[r] || 0) === 0);
+      if (want) {
+        const give = pickGive(want);
+        if (give) return { type: 'counter_trade', payload: { tradeId: trade.id, offer: { [give]: 1 }, request: { [want]: 1 } } };
+      }
+    }
+    return null;
+  }
+
   const need = tier.info === 'full' ? 1 : 0.8;
   const want = topPlan.missing.find(r => holdingGuess(dc, from, r) >= need);
   if (!want) return null;
-  const give = resIds(reg)
+  const give = ids
     .filter(r => r !== want && surplus[r] >= 1 && (trade.offer[r] || 0) === 0)
     .sort((a, b) => surplus[b] - surplus[a])[0];
   if (!give) return null;
@@ -1088,29 +1160,50 @@ function dumpMove(dc: Dc, plan: Plan): BotMove | null {
  * Offer to the table when close to the plan. Attempt 1: one spare card for the missing one. Attempt 2: a different spare card.
  * Attempt 3 (Overload): a sweetener, two spare cards for one. The number of attempts per turn comes from the tier.
  */
-function proposeTradeMove(dc: Dc, plan: Plan, surplus: Record<string, number>): BotMove | null {
+function proposeTradeMove(dc: Dc, plans: Plan[], topPlan: Plan, surplus: Record<string, number>): BotMove | null {
   const { g, reg, p, tier, mem } = dc;
   if (g.trade || openTrades(g).length > 0) return null;
-  const maxMissing = tier.id === 'main' ? 1 : 2;
-  if (plan.missing.length === 0 || plan.missing.length > maxMissing) return null;
+  const maxMissing = tier.tradeMaxMissing;
   // The engine flags the first offer of a turn. Later ones need the event feed to have counted the earlier ones.
   const allowed = !p.flags.proposedTrade || (mem.proposals >= 1 && mem.proposals < tier.tradeProposals);
   if (!allowed) return null;
 
-  const want = plan.missing[0];
-  const offers = resIds(reg).filter(r => r !== want && surplus[r] >= 1).sort((a, b) => surplus[b] - surplus[a]);
-  if (offers.length === 0) return null;
-  const attempt = p.flags.proposedTrade ? mem.proposals : 0;
-
-  let offer: Resources | null;
-  if (attempt === 0) offer = { [offers[0]]: 1 };
-  else if (attempt === 1) offer = offers.length > 1 ? { [offers[1]]: 1 } : surplus[offers[0]] >= 2 ? { [offers[0]]: 2 } : null;
-  else offer = surplus[offers[0]] >= 2 ? { [offers[0]]: 2 } : offers.length > 1 ? { [offers[0]]: 1, [offers[1]]: 1 } : null;
-  if (!offer) return null;
-
   const someoneHasCards = g.players.some(o => o.id !== p.id && totalCards(o) > 0);
   if (!someoneHasCards) return null;
-  return { type: 'propose_trade', payload: { offer, request: { [want]: 1 } } };
+
+  const attempt = p.flags.proposedTrade ? mem.proposals : 0;
+  const candidates = tier.activeTrader ? [topPlan, ...plans.slice(1, 3)] : [topPlan];
+  const ratios = tier.activeTrader ? tradeRatios(g, reg, p.id) : null;
+
+  for (const plan of candidates) {
+    if (plan.missing.length === 0 || plan.missing.length > maxMissing) continue;
+    const isTop = plan === topPlan;
+    const want = plan.missing[0];
+    // For secondary plans, keep cards needed by both topPlan (via surplus) and the secondary plan itself.
+    const spareFor = (r: string): number =>
+      isTop ? surplus[r] || 0 : Math.min(surplus[r] || 0, Math.max(0, (p.resources[r] || 0) - (plan.cost[r] || 0)));
+    const offers = resIds(reg).filter(r => r !== want && spareFor(r) >= 1).sort((a, b) => spareFor(b) - spareFor(a));
+    if (offers.length === 0) continue;
+
+    let offer: Resources | null;
+    if (attempt === 0) {
+      offer = { [offers[0]]: 1 };
+    } else if (attempt === 1) {
+      // Active traders only send a 2nd offer in the same turn when 1 card short of their top build, avoiding table spam.
+      if (tier.activeTrader && (!isTop || plan.missing.length > 1)) continue;
+      if (offers.length > 1) {
+        offer = { [offers[1]]: 1 };
+      } else if (spareFor(offers[0]) >= 2 && (!tier.activeTrader || ratios![offers[0]] > 2)) {
+        offer = { [offers[0]]: 2 };
+      } else {
+        offer = null;
+      }
+    } else {
+      offer = spareFor(offers[0]) >= 2 ? { [offers[0]]: 2 } : offers.length > 1 ? { [offers[0]]: 1, [offers[1]]: 1 } : null;
+    }
+    if (offer) return { type: 'propose_trade', payload: { offer, request: { [want]: 1 } } };
+  }
+  return null;
 }
 
 /** Cards to discard: spare cards first, then from the biggest piles. */
@@ -1538,10 +1631,14 @@ function mainPhase(dc: Dc): BotMove | null {
     }
   }
 
-  // 5. Bank / port swap toward the current plan, 6. offer to the table.
+  // 5. Bank / port swap and table trade offer (tiers with tradeBeforeBank test the table once before burning cards to the bank).
+  if (tier.tradeBeforeBank && !p.flags.proposedTrade) {
+    const offer = proposeTradeMove(dc, plans, topPlan, surplus);
+    if (offer) return offer;
+  }
   const swap = bankTradeMove(dc, topPlan, surplus);
   if (swap) return swap;
-  const offer = proposeTradeMove(dc, topPlan, surplus);
+  const offer = proposeTradeMove(dc, plans, topPlan, surplus);
   if (offer) return offer;
 
   // 7. Development card.
